@@ -20,6 +20,8 @@ open ExactPrimes
 #print axioms two_mul_sq_lt_two_pow
 #print axioms B_128
 #print axioms q128_spec
+#print axioms pow_succ_le_sum
+#print axioms simplex_bound_finset
 #print axioms simplex_bound
 #print axioms threshold_B3
 #print axioms threshold_B9
