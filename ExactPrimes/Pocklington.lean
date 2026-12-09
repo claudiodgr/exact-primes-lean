@@ -1,0 +1,145 @@
+import Mathlib
+
+/-!
+# Lemma 2 del paper: criterio di Pocklington a basi costanti per `N = 2kp + 1`
+
+* `ExactPrimes.prime_of_pocklington` — correttezza (soundness): se `p` è primo, `2k < p`,
+  `a ^ (N-1) ≡ 1 (mod N)` e `gcd (a ^ (2k) - 1, N) = 1`, allora `N = 2kp + 1` è primo.
+* `ExactPrimes.exists_witness` — completezza a basi costanti: se `N = 2kp + 1` è primo e i
+  numeri `b`-lisci fino a `N - 1` sono più di `2k`, allora un primo `a ≤ b` è testimone.
+
+Riferimento: R. Pillitteri, *Deterministic Generation of Exact n-Bit Primes in Õ(n^5) Time
+Without AKS or GRH*, Lemma 2 (DOI 10.5281/zenodo.24988586).
+-/
+
+namespace ExactPrimes
+
+/-- **Lemma 2, correttezza.** Test di Pocklington per `N = 2kp + 1` con `2k < p`. -/
+theorem prime_of_pocklington {p k a : ℕ} (hp : p.Prime) (hk : 0 < k) (hkp : 2 * k < p)
+    (h1 : a ^ (2 * k * p) ≡ 1 [MOD 2 * k * p + 1])
+    (h2 : Nat.gcd (a ^ (2 * k) - 1) (2 * k * p + 1) = 1) :
+    (2 * k * p + 1).Prime := by
+  set N := 2 * k * p + 1 with hN
+  have hp0 : 0 < p := hp.pos
+  have hN2 : 2 ≤ N := by
+    have : 0 < 2 * k * p := by positivity
+    omega
+  by_contra hNp
+  -- il più piccolo fattore primo `q` di `N` soddisfa `q ^ 2 ≤ N`
+  set q := N.minFac with hq
+  have hqprime : q.Prime := Nat.minFac_prime (by omega)
+  have hqN : q ∣ N := Nat.minFac_dvd N
+  have hqsq : q ^ 2 ≤ N := Nat.minFac_sq_le_self (by omega) hNp
+  have : Fact q.Prime := ⟨hqprime⟩
+  have : Fact p.Prime := ⟨hp⟩
+  have ha : a ≠ 0 := by
+    rintro rfl
+    rw [zero_pow (by omega), Nat.zero_sub, Nat.gcd_zero_left] at h2
+    omega
+  -- in `ZMod q`: `(a ^ (2k)) ^ p = 1` ma `a ^ (2k) ≠ 1`, quindi l'ordine è esattamente `p`
+  have e1 : ((a : ZMod q) ^ (2 * k)) ^ p = 1 := by
+    have h := (ZMod.natCast_eq_natCast_iff _ _ _).2 (Nat.ModEq.of_dvd hqN h1)
+    rw [← pow_mul]
+    simpa using h
+  have e2 : (a : ZMod q) ^ (2 * k) ≠ 1 := by
+    intro h
+    have hpos : 1 ≤ a ^ (2 * k) := Nat.one_le_pow _ _ (Nat.pos_of_ne_zero ha)
+    have hdvd : q ∣ a ^ (2 * k) - 1 := by
+      rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hpos]
+      simp [h]
+    have hgcd : q ∣ Nat.gcd (a ^ (2 * k) - 1) N := Nat.dvd_gcd hdvd hqN
+    rw [h2] at hgcd
+    exact hqprime.one_lt.ne' (Nat.dvd_one.1 hgcd)
+  have hord : orderOf ((a : ZMod q) ^ (2 * k)) = p := orderOf_eq_prime e1 e2
+  have hne : (a : ZMod q) ^ (2 * k) ≠ 0 := by
+    intro h
+    rw [h, zero_pow hp.ne_zero] at e1
+    exact zero_ne_one e1
+  -- quindi `p ∣ q - 1`, cioè `q ≥ p + 1`, e `q ^ 2 > N`: assurdo
+  have hdiv : p ∣ q - 1 := by
+    rw [← hord]
+    exact ZMod.orderOf_dvd_card_sub_one hne
+  have hq1 : 1 < q := hqprime.one_lt
+  have hpq : p + 1 ≤ q := by
+    have := Nat.le_of_dvd (by omega) hdiv
+    omega
+  have hsq : (p + 1) ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hpq 2
+  nlinarith
+
+/-- **Lemma 2, completezza a basi costanti.** Se `N = 2kp + 1` è primo e i numeri con tutti i
+fattori primi `≤ b` compresi tra `1` e `N - 1` sono più di `2k`, allora esiste un primo `a ≤ b`
+che supera il test di Pocklington. È l'argomento "troppi numeri lisci per un sottogruppo di
+ordine `2k`". -/
+theorem exists_witness {p k b : ℕ} (hk : 0 < k)
+    (hN : (2 * k * p + 1).Prime)
+    (hΨ : 2 * k < (Nat.smoothNumbersUpTo (2 * k * p) (b + 1)).card) :
+    ∃ a, a.Prime ∧ a ≤ b ∧ a ^ (2 * k * p) ≡ 1 [MOD 2 * k * p + 1] ∧
+      Nat.gcd (a ^ (2 * k) - 1) (2 * k * p + 1) = 1 := by
+  set N := 2 * k * p + 1 with hNdef
+  have : Fact N.Prime := ⟨hN⟩
+  by_contra hcon
+  push Not at hcon
+  -- ogni primo `a ≤ b`, `a < N`, cade nel "sottogruppo cattivo" `{x | x ^ (2k) = 1}`
+  have key : ∀ a : ℕ, a.Prime → a ≤ b → a < N → (a : ZMod N) ^ (2 * k) = 1 := by
+    intro a ha hab haN
+    by_contra hne
+    have ha0 : (a : ZMod N) ≠ 0 := by
+      rw [Ne, ZMod.natCast_eq_zero_iff]
+      exact Nat.not_dvd_of_pos_of_lt ha.pos haN
+    have hF : a ^ (2 * k * p) ≡ 1 [MOD N] := by
+      rw [← ZMod.natCast_eq_natCast_iff]
+      have := ZMod.pow_card_sub_one_eq_one ha0
+      simpa [hNdef] using this
+    refine hcon a ha hab hF ?_
+    have hpos : 1 ≤ a ^ (2 * k) := Nat.one_le_pow _ _ ha.pos
+    have hndvd : ¬ N ∣ a ^ (2 * k) - 1 := by
+      rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hpos]
+      simpa [sub_eq_zero] using hne
+    exact Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd hN).2 hndvd)
+  -- quindi ci cade ogni prodotto di tali primi …
+  have hlist : ∀ l : List ℕ, (∀ a ∈ l, a.Prime ∧ a ≤ b ∧ a < N) →
+      ((l.prod : ℕ) : ZMod N) ^ (2 * k) = 1 := by
+    intro l
+    induction l with
+    | nil => intro _; simp
+    | cons a l ih =>
+      intro h
+      have ha := h a (by simp)
+      have hl := ih (fun x hx => h x (by simp [hx]))
+      rw [List.prod_cons, Nat.cast_mul, mul_pow, key a ha.1 ha.2.1 ha.2.2, hl, one_mul]
+  -- … cioè ogni numero `b`-liscio fino a `N - 1`
+  have hsmooth : ∀ y ∈ Nat.smoothNumbersUpTo (2 * k * p) (b + 1),
+      (y : ZMod N) ^ (2 * k) = 1 := by
+    intro y hy
+    obtain ⟨hyle, hys⟩ := Nat.mem_smoothNumbersUpTo.1 hy
+    have hy0 : y ≠ 0 := Nat.ne_zero_of_mem_smoothNumbers hys
+    have := hlist y.primeFactorsList (fun a ha => ?_)
+    · rwa [Nat.prod_primeFactorsList hy0] at this
+    · refine ⟨Nat.prime_of_mem_primeFactorsList ha, ?_, ?_⟩
+      · have := (Nat.mem_smoothNumbers.1 hys).2 a ha
+        omega
+      · have := Nat.le_of_mem_primeFactorsList ha
+        omega
+  -- ma i residui distinti con `x ^ (2k) = 1` sono al più `2k`
+  have hinj : Set.InjOn (fun y : ℕ => (y : ZMod N))
+      (Nat.smoothNumbersUpTo (2 * k * p) (b + 1) : Set ℕ) := by
+    intro x hx y hy hxy
+    have hx' : x < N := by have := (Nat.mem_smoothNumbersUpTo.1 hx).1; omega
+    have hy' : y < N := by have := (Nat.mem_smoothNumbersUpTo.1 hy).1; omega
+    have h := (ZMod.natCast_eq_natCast_iff' x y N).1 hxy
+    rwa [Nat.mod_eq_of_lt hx', Nat.mod_eq_of_lt hy'] at h
+  have hsub : (Nat.smoothNumbersUpTo (2 * k * p) (b + 1)).image (fun y : ℕ => (y : ZMod N)) ⊆
+      Polynomial.nthRootsFinset (2 * k) (1 : ZMod N) := by
+    intro z hz
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.1 hz
+    rw [Polynomial.mem_nthRootsFinset (by positivity)]
+    exact hsmooth y hy
+  have hcard := Finset.card_le_card hsub
+  rw [Finset.card_image_of_injOn hinj] at hcard
+  have hroots : (Polynomial.nthRootsFinset (2 * k) (1 : ZMod N)).card ≤ 2 * k := by
+    classical
+    rw [Polynomial.nthRootsFinset_def]
+    exact (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots _ _)
+  omega
+
+end ExactPrimes
