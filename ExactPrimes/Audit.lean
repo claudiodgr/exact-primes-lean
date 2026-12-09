@@ -5,8 +5,8 @@ import ExactPrimes.Examples
 # Controllo degli assiomi
 
 Per ogni risultato si stampa l'elenco degli assiomi usati. Un risultato completo deve dipendere
-solo da `propext`, `Classical.choice`, `Quot.sound`; la presenza di `sorryAx` segnala una
-dimostrazione ancora da completare; `Lean.ofReduceBool` segnalerebbe l'uso di `native_decide`
+solo da `propext`, `Classical.choice`, `Quot.sound`; la presenza di `sorryAx` segnalerebbe una
+dimostrazione incompleta; `Lean.ofReduceBool` segnalerebbe l'uso di `native_decide`
 (che in questo progetto non si usa).
 -/
 
@@ -25,4 +25,8 @@ open ExactPrimes
 #print axioms simplex_bound
 #print axioms threshold_B3
 #print axioms threshold_B9
+#print axioms exists_link_B3
+#print axioms climb_complete
+#print axioms landing_complete
+#print axioms B_complete
 #print axioms main_theorem

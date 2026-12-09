@@ -5,6 +5,7 @@ import ExactPrimes.Soundness
 import ExactPrimes.Hypothesis
 import ExactPrimes.SmoothCount
 import ExactPrimes.Thresholds
+import ExactPrimes.Completeness
 import ExactPrimes.Main
 import ExactPrimes.Examples
 import ExactPrimes.Audit

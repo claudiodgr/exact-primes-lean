@@ -8,7 +8,7 @@ Formalizzazione in Lean 4 + Mathlib del paper
 Versioni fissate: Lean `v4.36.0` (stabile), Mathlib `v4.36.0`. Nessun `native_decide`, nessun
 assioma oltre ai tre standard di Lean (`propext`, `Classical.choice`, `Quot.sound`).
 
-## Stato (9 dicembre 2026, dopo le tappe M2 e M3)
+## Stato (10 dicembre 2026, dopo la tappa M4)
 
 | Risultato del paper | Dove | Nome Lean | Stato |
 |---|---|---|---|
@@ -23,11 +23,20 @@ assioma oltre ai tre standard di Lean (`propext`, `Classical.choice`, `Quot.soun
 | Corollario 1(1), `2m² < 2^(m-1)` per `m ≥ 9` | `Thresholds.lean` | `two_mul_sq_lt_two_pow` | dimostrato |
 | Lemma 1, minorazione del simplesso | `SmoothCount.lean` | `simplex_bound`, `simplex_bound_finset` | dimostrato |
 | Corollario 1, soglie `m ≥ 45` e `n ≥ 127` | `Thresholds.lean` | `threshold_B3`, `threshold_B9` | dimostrato |
-| Teorema 1, terminazione sotto `H_seed` | `Main.lean` | `B_complete`, `main_theorem` | enunciato, **da dimostrare** (M4) |
+| Teorema 1, terminazione sotto `H_seed` | `Completeness.lean`, `Main.lean` | `B_complete`, `main_theorem` | dimostrato |
 | Tabella per `2 ≤ n ≤ 126`; conteggi `< n³` candidati e `≤ 3n³+9n²` potenze | — | — | da enunciare e dimostrare (M5) |
 
-`ExactPrimes/Audit.lean` stampa, a ogni compilazione, gli assiomi usati da ciascun risultato:
-quelli ancora incompleti si riconoscono perché compare `sorryAx`.
+`ExactPrimes/Audit.lean` stampa, a ogni compilazione, gli assiomi usati da ciascun risultato.
+Oggi nessuno dipende da `sorryAx`: nel progetto non ci sono dimostrazioni incomplete.
+
+Il risultato principale è
+
+```lean
+theorem main_theorem (h : HSeed) {n : ℕ} (hn : 127 ≤ n) :
+    ∃ q, B n = some q ∧ q.Prime ∧ 2 ^ (n - 1) ≤ q ∧ q < 2 ^ n
+```
+
+cioè il Teorema 1 del paper per `n ≥ 127`, condizionato a `H_seed`.
 
 ## Come compilare
 
@@ -49,7 +58,8 @@ ExactPrimes/
   Hypothesis.lean    W, U, WindowProp, HSeed, HAP, not_HAP
   SmoothCount.lean   Psi, Lemma 1
   Thresholds.lean    Corollario 1
-  Main.lean          Teorema 1 (da dimostrare la terminazione)
+  Completeness.lean  Teorema 1, terminazione sotto H_seed (passi 1–4 del paper)
+  Main.lean          Teorema 1
   Examples.lean      B(128) verificato dal kernel
   Audit.lean         #print axioms
 ```
@@ -76,18 +86,16 @@ paper (che usa tutti i primi `≤ b`).
 `5^31 ≤ 2^72`, `7^26 ≤ 2^73`, `11^37 ≤ 2^128`, `13^47 ≤ 2^174`, `17^34 ≤ 2^139`, `19^4 ≤ 2^17`,
 `23^21 ≤ 2^95`), abbastanza strette da dare esattamente le soglie `45` e `127` del paper.
 
-**M4 — Teorema 1, terminazione (`B_complete`).** Seguendo i passi 1–4 della dimostrazione:
+**M4 — fatto. Teorema 1, terminazione (`B_complete`).** `Completeness.lean` segue i passi 1–4
+del paper: `exists_link_B3` (un gradino), `climb_complete` (tutta la salita, con invariante
+`p (n² + 1) < 2^(n-2)`), `landing_complete` (atterraggio). Tre osservazioni:
 
-1. disuguaglianze (4.1) per `n ≥ 127`: `p₀ < L`, `4D < L`, `L < 2^(n-2)`;
-2. un gradino della fase 1: `H_seed` in `X = 2p` dà un primo `2kp+1` con `k ≤ m²`;
-   `exists_witness` + `threshold_B3` garantiscono che la scansione con `{2,3,5}` lo trovi (o ne
-   trovi uno prima); il numero di bit cresce;
-3. il limite di gradini (`fuel = n`) basta;
-4. finestra di atterraggio (4.2) e applicazione di `H_seed` in `X = 2^(n-1)`, con la verifica
-   `X ≤ U(p)`; `k ∈ [k_min, k_max]`; `threshold_B9`.
-
-È la tappa con più rischio: molti passaggi tra numeri reali (`log₂ p`) e naturali (`bit p`).
-Se la formalizzazione dovesse inciampare in un caso limite della dimostrazione, lo scopriremo qui.
+* nessun caso limite della dimostrazione del paper ha ceduto: la struttura è passata così com'è;
+* per `2^(n-1) ≤ U(p)` si usa `log₂ p ≥ n/2 + 20` (da `D² · 2^44 ≤ 2^n`) al posto di
+  `log₂ p > 3n/4 - 2`: più debole, ma sufficiente e dimostrabile per induzione;
+* `H_seed` viene usata solo in due punti per ciascun primo `p`: in `X = 2p` (salita) e in
+  `X = 2^(n-1)` (atterraggio). Il teorema vale quindi anche sotto un'ipotesi più debole,
+  ristretta a quei valori di `X`.
 
 **M5 — completamenti.** Tabella certificata per `2 ≤ n ≤ 126` (125 catene generate da script e
 controllate dal kernel con `chainCheck`); versione strumentata dell'algoritmo con contatori per
