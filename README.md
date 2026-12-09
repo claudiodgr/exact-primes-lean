@@ -8,7 +8,7 @@ Formalizzazione in Lean 4 + Mathlib del paper
 Versioni fissate: Lean `v4.36.0` (stabile), Mathlib `v4.36.0`. Nessun `native_decide`, nessun
 assioma oltre ai tre standard di Lean (`propext`, `Classical.choice`, `Quot.sound`).
 
-## Stato (9 dicembre 2026, fine ricognizione)
+## Stato (9 dicembre 2026, dopo le tappe M2 e M3)
 
 | Risultato del paper | Dove | Nome Lean | Stato |
 |---|---|---|---|
@@ -21,8 +21,8 @@ assioma oltre ai tre standard di Lean (`propext`, `Classical.choice`, `Quot.soun
 | Teorema 1, parte incondizionata: l'uscita è un primo di esattamente `n` bit | `Soundness.lean` | `B_sound` | dimostrato |
 | §5, `B(128) = q(128)` rieseguito dal kernel | `Examples.lean` | `B_128`, `q128_spec` | dimostrato |
 | Corollario 1(1), `2m² < 2^(m-1)` per `m ≥ 9` | `Thresholds.lean` | `two_mul_sq_lt_two_pow` | dimostrato |
-| Lemma 1, minorazione del simplesso | `SmoothCount.lean` | `simplex_bound` | enunciato, **da dimostrare** (M2) |
-| Corollario 1, soglie `m ≥ 45` e `n ≥ 127` | `Thresholds.lean` | `threshold_B3`, `threshold_B9` | enunciati, **da dimostrare** (M3) |
+| Lemma 1, minorazione del simplesso | `SmoothCount.lean` | `simplex_bound`, `simplex_bound_finset` | dimostrato |
+| Corollario 1, soglie `m ≥ 45` e `n ≥ 127` | `Thresholds.lean` | `threshold_B3`, `threshold_B9` | dimostrato |
 | Teorema 1, terminazione sotto `H_seed` | `Main.lean` | `B_complete`, `main_theorem` | enunciato, **da dimostrare** (M4) |
 | Tabella per `2 ≤ n ≤ 126`; conteggi `< n³` candidati e `≤ 3n³+9n²` potenze | — | — | da enunciare e dimostrare (M5) |
 
@@ -32,16 +32,11 @@ quelli ancora incompleti si riconoscono perché compare `sorryAx`.
 ## Come compilare
 
 ```bash
-# una volta sola: installa elan (gestore delle versioni di Lean)
-curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
-
-# nella cartella del progetto
-lake update          # scarica Mathlib e, in automatico, la sua cache precompilata (~7,5 GB su disco)
+lake exe cache get   # scarica Mathlib già compilata (~7,5 GB su disco), una volta sola
 lake build           # compila il progetto (pochi minuti)
 ```
 
-Su macOS conviene installare VS Code con l'estensione "Lean 4": apre i file `.lean` mostrando
-passo per passo ciò che resta da dimostrare, e installa elan da sola.
+La guida passo per passo per macOS e VS Code è in [TUTORIAL.md](TUTORIAL.md).
 
 ## Struttura
 
@@ -52,8 +47,8 @@ ExactPrimes/
   Algorithm.lean     B(n): D, L, climb (fase 1), landing (fase 2), Bcert, B
   Soundness.lean     B_sound: l'uscita è sempre un primo di n bit
   Hypothesis.lean    W, U, WindowProp, HSeed, HAP, not_HAP
-  SmoothCount.lean   Psi, Lemma 1 (da dimostrare)
-  Thresholds.lean    Corollario 1 (in parte da dimostrare)
+  SmoothCount.lean   Psi, Lemma 1
+  Thresholds.lean    Corollario 1
   Main.lean          Teorema 1 (da dimostrare la terminazione)
   Examples.lean      B(128) verificato dal kernel
   Audit.lean         #print axioms
@@ -64,24 +59,22 @@ ExactPrimes/
 **M1 — fatto.** Ambiente, scheletro, Lemma 2, seme, controesempio, algoritmo, correttezza
 incondizionata, esempio a 128 bit.
 
-**M2 — Lemma 1 (`simplex_bound`).** È il pezzo più lungo tra quelli incondizionati. Strategia,
-tutta algebrica (nessun integrale):
+**M2 — fatto. Lemma 1.** Dimostrazione tutta algebrica, senza integrali:
 
-1. induzione sull'insieme dei primi: se `r` è un primo nuovo, i numeri lisci su `S ∪ {r}` fino a
-   `X` contengono le copie disgiunte `r^j · (lisci su S fino a X / r^j)` per `r^j ≤ X`
-   (Mathlib ha già `Nat.equivProdNatFactoredNumbers` per l'unicità);
-2. disuguaglianza di somma: `∑_{j=0}^{⌊L/c⌋} (L - jc)^t ≥ L^(t+1) / ((t+1) c)`, per telescopia
-   da `a^(t+1) - b^(t+1) ≤ (t+1) a^t (a - b)`;
-3. incollaggio con `L = ln X`, `c = ln r`.
+1. induzione sull'insieme dei primi (`simplex_bound_finset`): se `r` è un primo nuovo, i numeri
+   fattorizzati su `S ∪ {r}` fino a `X` contengono le copie disgiunte
+   `r^j · (fattorizzati su S fino a X / r^j)` per `r^j ≤ X`;
+2. disuguaglianza di somma (`pow_succ_le_sum`):
+   `L^(t+1) ≤ (t+1) c ∑_{j=0}^{⌊L/c⌋} (L - jc)^t`, per induzione da
+   `a^(t+1) - b^(t+1) ≤ (t+1) a^t (a - b)`.
 
-**M3 — Corollario 1 (`threshold_B3`, `threshold_B9`).** Da M2 con `X = 2^m` (meno 1, perché
-`2^m` stesso è liscio: il margine basta, controllato numericamente: 4125,8 contro 4050 a
-`m = 45`; 2 123 426 587 contro 2 081 286 160 a `n = 127`). Servono:
+L'enunciato vale per un insieme finito qualsiasi di primi, quindi è più generale di quello del
+paper (che usa tutti i primi `≤ b`).
 
-* limiti numerici dei logaritmi: per 2, 3, 5 ci sono già in Mathlib
-  (`Real.log_two_gt_d9` e simili); per 7, 11, 13, 17, 19, 23 si ricavano da disuguaglianze tra
-  interi del tipo `r^a ≤ 2^b`;
-* monotonia in `n` del confronto polinomiale (grado 3 contro 2, grado 9 contro 4).
+**M3 — fatto. Corollario 1.** Da M2 con `X = 2^k`, perdendo un'unità per passare a
+`Ψ(2^k - 1, b)`. I logaritmi si maggiorano con disuguaglianze tra interi (`3^41 ≤ 2^65`,
+`5^31 ≤ 2^72`, `7^26 ≤ 2^73`, `11^37 ≤ 2^128`, `13^47 ≤ 2^174`, `17^34 ≤ 2^139`, `19^4 ≤ 2^17`,
+`23^21 ≤ 2^95`), abbastanza strette da dare esattamente le soglie `45` e `127` del paper.
 
 **M4 — Teorema 1, terminazione (`B_complete`).** Seguendo i passi 1–4 della dimostrazione:
 
@@ -115,7 +108,7 @@ variants)`.
 * gli esperimenti numerici (census del seme, 1922 lunghezze): restano calcoli esterni; in Lean si
   possono certificare singoli valori, come `B_128`.
 
-## Scelte di formalizzazione da far approvare all'autore
+## Scelte di formalizzazione (approvate dall'autore il 9 dicembre 2026)
 
 1. `Ψ(Y, b)` è `(Nat.smoothNumbersUpTo Y (b + 1)).card` (Mathlib usa "fattori primi `< n`").
 2. Lemma 1 nella forma chiusa con `⌊X⌋` invece di `⌈X⌉ - 1`: è quella che serve al Corollario 1.
