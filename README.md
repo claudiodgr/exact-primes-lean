@@ -9,6 +9,85 @@ Versioni fissate: Lean `v4.36.0` (stabile), Mathlib `v4.36.0`. Nessun `native_de
 `sorry`, nessun assioma oltre ai tre standard di Lean (`propext`, `Classical.choice`,
 `Quot.sound`). L'unica ipotesi matematica è quella del paper, `H_seed`.
 
+## In breve: cosa è dimostrato, cosa funziona, cosa no
+
+Stato al 10 dicembre 2026, a tappa M5 conclusa.
+
+### Le quattro affermazioni che contano
+
+| Affermazione | Stato |
+|---|---|
+| Se `B(n)` restituisce un numero, quel numero è un primo di esattamente `n` bit | **dimostrato, senza ipotesi** (`B_sound`) |
+| `B(n)` restituisce sempre un numero, per ogni `n ≥ 2` | **dimostrato supponendo `H_seed`** (`Paper.theorem1`); **senza ipotesi** per `2 ≤ n ≤ 140` (`Paper.section5_all_lengths`) |
+| Se il verificatore accetta un certificato, il numero è un primo di esattamente `n` bit | **dimostrato, senza ipotesi** (`Paper.theorem1_verification`) |
+| `H_seed` è vera | **non dimostrato**: è l'ipotesi del paper, e oggi nessuno sa dimostrarla |
+
+In una frase: tutto ciò che il paper dimostra è dimostrato anche in Lean; ciò che il paper
+assume (`H_seed`) resta assunto.
+
+### Dimostrato (controllato dal nucleo di Lean)
+
+* **Gli strumenti:** Lemma 1, Lemma 2, Corollario 1, Remark 1, 2 e 3.
+* **Il seme:** `p₀` è primo, ha 48 bit, e la catena che lo raggiunge è quella del §3.1.
+* **La tabella:** i 125 numeri per `2 ≤ n ≤ 126` sono primi di esattamente `n` bit e sono quelli
+  prodotti dalla regola del paper.
+* **Il Teorema 1, supponendo `H_seed`:** per ogni `n ≥ 2` l'algoritmo restituisce un primo di
+  esattamente `n` bit; per `n ≥ 127` insieme a un certificato che supera il verificatore.
+* **Le parti del Teorema 1 che non hanno bisogno di ipotesi:** la correttezza dell'uscita, il
+  verificatore, meno di `n³` candidati, al più `3n³ + 9n²` potenze modulari, candidati tutti
+  `< 2^n`, certificato di al più `n - 48` anelli, equazioni (4.1), (4.2), (4.3).
+* **I valori del §5:** `q(64)`, `q(128)`, la riga 128 della Tabella 3, l'esempio in cui serve la
+  base 3, e tutte le lunghezze da 2 a 140.
+
+Sono 28 enunciati in `Paper.lean`. La compilazione controlla 589 dichiarazioni: nessuna
+dimostrazione incompleta (`sorry`), nessuna scorciatoia (`native_decide`), solo i tre assiomi
+standard di Lean.
+
+### Funziona (si può eseguire)
+
+* **L'algoritmo è un programma vero:** `#eval B 128` in `Esperimenti.lean` calcola il primo di
+  128 bit del paper; lo stesso vale per il verificatore (`verifyCert`).
+* **Righe 256, 512 e 1024 della Tabella 3, ricalcolate in Lean:** stessi gradini del paper
+  (32 + 1, 67 + 1, 131 + 1), stessi candidati (1422, 5806, 21366), base 2 su ogni anello, uscita
+  di esattamente `n` bit, certificato accettato dal verificatore. Sono calcoli eseguiti, non
+  teoremi. La riga 2048 non è stata ricalcolata in Lean: l'esecuzione è stata interrotta dopo
+  9 minuti.
+* **La compilazione** (`lake build`) riesce sul computer cloud con Lean 4.36.0 e Mathlib
+  v4.36.0. Sul Mac va ancora provata, seguendo `TUTORIAL.md`.
+
+### Non dimostrato, o fuori dalla formalizzazione
+
+* **`H_seed`**: resta un'ipotesi. Quindi "l'algoritmo termina per ogni `n`" è dimostrato solo
+  supponendola (senza ipotesi, fino a `n = 140`).
+* **I tempi di calcolo** in operazioni sui bit (`O(n⁴ M(n))`, cioè `Õ(n⁵)`, e `O(n² M(n))` per
+  la verifica): sono dimostrati i conteggi, non i tempi.
+* **I dati sperimentali**: le righe 256–2048 della Tabella 3 come teoremi, la colonna "Base
+  trials", i censimenti del Remark 3, le lunghezze oltre 140.
+* **La Tabella 1** e **tutto il §6**.
+
+I dettagli sono nella sezione "Che cosa non è formalizzato".
+
+### Tre cose da sapere
+
+* **Enunciati identici, dimostrazioni non copiate frase per frase.** Gli enunciati sono quelli
+  del paper. Le dimostrazioni seguono lo stesso piano, ma in tre punti Lean passa per una strada
+  interna diversa: Lemma 1 (induzione sui primi invece dei volumi), Corollario 1 (disuguaglianze
+  esatte tra interi invece di valori decimali), passi 1 e 4 del Teorema 1 (induzione e una stima
+  diversa invece delle derivate). Il Lemma 2 e i cinque passi del Teorema 1 seguono l'argomento
+  del paper.
+* **Nel Lemma 2 tre ipotesi sono superflue:** "`p` dispari", "`b` primo" e "`b < N`" sono
+  nell'enunciato, ma la dimostrazione non le usa.
+* **La colonna "Base trials" della Tabella 3 non è confrontabile:** lo script Python scarta prima
+  i multipli dei primi piccoli, l'algoritmo del paper no. Il limite `3n³ + 9n²` è dimostrato per
+  l'algoritmo del paper.
+
+### Che cosa resta da fare
+
+* Roberto legge `Paper.lean` accanto al PDF: che gli enunciati dicano ciò che intende l'autore è
+  l'unica cosa che Lean non può controllare.
+* Compilazione indipendente sul Mac.
+* Tappa M6: controllo automatico su GitHub, licenza, versione con DOI, paragrafo per il preprint.
+
 ## Da dove cominciare
 
 * **[`ExactPrimes/Paper.lean`](ExactPrimes/Paper.lean)** raccoglie gli enunciati del paper, uno
