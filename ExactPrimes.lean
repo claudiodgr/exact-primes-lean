@@ -10,5 +10,7 @@ import ExactPrimes.Soundness
 import ExactPrimes.Hypothesis
 import ExactPrimes.Completeness
 import ExactPrimes.Main
+import ExactPrimes.Counts
 import ExactPrimes.Examples
+import ExactPrimes.Paper
 import ExactPrimes.Audit
