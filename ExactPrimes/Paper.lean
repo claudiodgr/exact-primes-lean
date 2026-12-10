@@ -168,7 +168,7 @@ theorem theorem1_certificate (h : HSeed) {n : ℕ} (hn : 127 ≤ n) :
   exact hq
 
 /-- **Teorema 1, "la verifica del certificato è incondizionata".** Se il verificatore accetta,
-`q` è un primo di esattamente `n` bit. Nessuna ipotesi. -/
+`q` è un primo di esattamente `n` bit. Senza usare `H_seed`. -/
 theorem theorem1_verification {n q : ℕ} {cert : List (ℕ × ℕ × ℕ)}
     (h : verifyCert n q cert = true) : q.Prime ∧ 2 ^ (n - 1) ≤ q ∧ q < 2 ^ n :=
   verifyCert_sound h
@@ -176,12 +176,12 @@ theorem theorem1_verification {n q : ℕ} {cert : List (ℕ × ℕ × ℕ)}
 /-- **Teorema 1, passo 5: "gli `O(n)` anelli registrati".** Il certificato restituito contiene
 al più `n - 48` terne: il seme ha 48 bit e ogni gradino ne aggiunge almeno uno. Il verificatore
 controlla quindi i 14 anelli fissi del seme e al più `n - 48` anelli registrati, con una sola
-base ciascuno. Senza ipotesi. -/
+base ciascuno. Senza usare `H_seed`. -/
 theorem theorem1_certificate_length {n q : ℕ} {cert : List (ℕ × ℕ × ℕ)} (hn : 127 ≤ n)
     (h : Bcert n = some (q, cert)) : cert.length ≤ n - 48 :=
   Bcert_length_le hn h
 
-/-- **Teorema 1, conteggi** (`n ≥ 127`, senza ipotesi). La generazione esamina meno di `n³`
+/-- **Teorema 1, conteggi** (`n ≥ 127`, senza usare `H_seed`). La generazione esamina meno di `n³`
 candidati ed esegue al più `3n³ + 9n²` potenze modulari. -/
 theorem theorem1_counts {n : ℕ} (hn : 127 ≤ n) :
     candidates n < n ^ 3 ∧ modPowers n ≤ 3 * n ^ 3 + 9 * n ^ 2 :=
@@ -237,14 +237,14 @@ theorem table3_128 : candidates 128 = 372 ∧
   refine ⟨candidates_128, ?_, ?_⟩ <;> rw [Bcert_128] <;> rfl
 
 /-- **§5, "All 139 lengths 2 ≤ n ≤ 140 were generated and verified".** Per ogni `2 ≤ n ≤ 140`
-l'algoritmo restituisce un primo di esattamente `n` bit. **Senza ipotesi**: per queste lunghezze
-`H_seed` non serve, perché il calcolo è eseguito e ricontrollato dal nucleo di Lean. -/
+l'algoritmo restituisce un primo di esattamente `n` bit. **Senza usare `H_seed`**: per queste
+lunghezze non serve, perché il calcolo è eseguito e ricontrollato dal nucleo di Lean. -/
 theorem section5_all_lengths {n : ℕ} (h2 : 2 ≤ n) (h140 : n ≤ 140) :
     ∃ r, B n = some r ∧ r.Prime ∧ 2 ^ (n - 1) ≤ r ∧ r < 2 ^ n :=
   all_lengths_le_140 h2 h140
 
 /-- **§5.** Per `127 ≤ n ≤ 140` il certificato esiste, supera il verificatore e usa la base
-`a = 2` su ogni anello (senza ipotesi). -/
+`a = 2` su ogni anello (senza usare `H_seed`). -/
 theorem section5_certificates {n : ℕ} (h127 : 127 ≤ n) (h140 : n ≤ 140) :
     ∃ r cert, Bcert n = some (r, cert) ∧ verifyCert n r cert = true ∧ ∀ t ∈ cert, t.2.2 = 2 := by
   obtain ⟨r, cert, hB, hbase⟩ := Bcert_of_le_140 h127 h140

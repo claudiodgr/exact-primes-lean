@@ -5,7 +5,7 @@ import ExactPrimes.Completeness
 # Teorema 1 del paper
 
 * `B_sound` (`Soundness.lean`): l'uscita di `B n` è sempre un primo di esattamente `n` bit,
-  senza ipotesi.
+  senza usare `H_seed`.
 * `B_complete` (`Completeness.lean`): sotto `H_seed`, per ogni `n ≥ 2` l'algoritmo non fallisce.
 * `main_theorem`: le due cose insieme.
 -/

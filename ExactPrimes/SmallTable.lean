@@ -6,7 +6,7 @@ import ExactPrimes.SmallTableData
 # Passo 1 dell'algoritmo: la tabella per `2 ≤ n ≤ 126`, e l'algoritmo completo `B(n)`
 
 * `q n` è la voce `q_n` della tabella a 125 voci.
-* `q_spec`: ogni voce è un primo di esattamente `n` bit (**senza ipotesi**). Per `n ≤ 24` per
+* `q_spec`: ogni voce è un primo di esattamente `n` bit (**senza usare `H_seed`**). Per `n ≤ 24` per
   divisione di prova; per `25 ≤ n ≤ 126` con un anello di Pocklington a partire dalla voce di
   `⌊n/2⌋ + 2` bit.
 * `q_rule`: la tabella è quella prodotta dalla "regola di riferimento" del paper (il più piccolo

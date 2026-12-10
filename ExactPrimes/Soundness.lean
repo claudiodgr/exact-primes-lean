@@ -9,7 +9,7 @@ import ExactPrimes.Bounds
   controlla i 14 anelli fissi del seme a partire da 5 e poi gli anelli registrati `(p, k, a)`,
   ciascuno con una sola base.
 * `verifyCert_sound`: se il verificatore accetta, `q` è un primo di esattamente `n` bit.
-  **Senza ipotesi**: l'unico fatto esterno usato è che 5 è primo.
+  **Senza usare `H_seed`**: l'unico fatto esterno usato è che 5 è primo.
 * `Bcert_verifies`: il certificato restituito da `B(n)` (per `n ≥ 127`) supera sempre il
   verificatore.
 * `B_sound`: qualunque cosa `B n` restituisca, per `n ≥ 2`, è un primo di esattamente `n` bit.
@@ -153,7 +153,7 @@ theorem landing_link {n p k a : ℕ} (hn : 127 ≤ n) (hL : L n ≤ p)
   have e : 2 * k * p = 2 * (k * p) := by ring
   exact ⟨linkCheck_iff.2 ⟨hk0, by omega, hcert⟩, by omega, by omega⟩
 
-/-- **Il certificato di `B(n)` è sempre valido** (`n ≥ 127`, senza ipotesi). -/
+/-- **Il certificato di `B(n)` è sempre valido** (`n ≥ 127`, senza usare `H_seed`). -/
 theorem Bcert_verifies {n q : ℕ} {cert : List (ℕ × ℕ × ℕ)} (hn : 127 ≤ n)
     (h : Bcert n = some (q, cert)) : verifyCert n q cert = true := by
   unfold Bcert at h

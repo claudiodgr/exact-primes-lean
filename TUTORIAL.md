@@ -211,7 +211,7 @@ Segui l'ordine: è lo stesso del paper.
    altrimenti sali e atterra".
 6. **`Soundness.lean` — il verificatore.** `verifyCert` è il programma che controlla un
    certificato; `verifyCert_sound` dice che, se lo accetta, il numero è davvero un primo di
-   esattamente `n` bit, senza ipotesi.
+   esattamente `n` bit, senza usare `H_seed`.
 7. **`Completeness.lean` — i passi 1–4 del Teorema 1.**
    - `exists_link_B3`: un gradino della salita esiste sempre (Passo 2);
    - `climb_complete`: la salita arriva in fondo e cade nella finestra giusta (Passo 3);
@@ -336,7 +336,7 @@ nella pull request.
   Lemma 1, Remark 1, Lemma 2, Remark 2, Corollario 1, il seme e la sua catena, il Remark 3, la
   tabella per `2 ≤ n ≤ 126`, il Teorema 1 nella forma "se `H_seed`, allora per ogni `n ≥ 2`
   l'algoritmo restituisce un primo di esattamente `n` bit con il suo certificato", la verifica
-  dei certificati senza ipotesi, i conteggi (meno di `n³` candidati, al più `3n³ + 9n²` potenze
+  dei certificati senza usare `H_seed`, i conteggi (meno di `n³` candidati, al più `3n³ + 9n²` potenze
   modulari), la lunghezza del certificato (al più `n - 48` anelli), le equazioni (4.1)–(4.3), i
   valori `q(64)` e `q(128)`, e tutte le lunghezze da 2 a 140 senza bisogno di `H_seed`.
 - **Non verificato, e non verificabile così:** `H_seed` stessa. Lean la tratta come ipotesi,

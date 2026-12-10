@@ -17,13 +17,18 @@ Stato al 10 dicembre 2026, a tappa M5 conclusa.
 
 | Affermazione | Stato |
 |---|---|
-| Se `B(n)` restituisce un numero, quel numero è un primo di esattamente `n` bit | **dimostrato, senza ipotesi** (`B_sound`) |
-| `B(n)` restituisce sempre un numero, per ogni `n ≥ 2` | **dimostrato supponendo `H_seed`** (`Paper.theorem1`); **senza ipotesi** per `2 ≤ n ≤ 140` (`Paper.section5_all_lengths`) |
-| Se il verificatore accetta un certificato, il numero è un primo di esattamente `n` bit | **dimostrato, senza ipotesi** (`Paper.theorem1_verification`) |
+| Se `B(n)` restituisce un numero, quel numero è un primo di esattamente `n` bit | **dimostrato, senza usare `H_seed`** (`B_sound`) |
+| `B(n)` restituisce sempre un numero, per ogni `n ≥ 2` | **dimostrato supponendo `H_seed`** (`Paper.theorem1`); **senza usare `H_seed`** per `2 ≤ n ≤ 140` (`Paper.section5_all_lengths`) |
+| Se il verificatore accetta un certificato, il numero è un primo di esattamente `n` bit | **dimostrato, senza usare `H_seed`** (`Paper.theorem1_verification`) |
 | `H_seed` è vera | **non dimostrato**: è l'ipotesi del paper, e oggi nessuno sa dimostrarla |
 
 In una frase: tutto ciò che il paper dimostra è dimostrato anche in Lean; ciò che il paper
 assume (`H_seed`) resta assunto.
+
+**"Senza usare `H_seed`"** vuol dire che la dimostrazione non usa l'ipotesi del paper: quella
+affermazione vale comunque, anche se `H_seed` si rivelasse falsa (il paper dice
+"unconditionally"). Non vuol dire "senza condizioni": ogni enunciato conserva le sue, per esempio
+`n ≥ 127`.
 
 ### Dimostrato (controllato dal nucleo di Lean)
 
@@ -58,7 +63,7 @@ standard di Lean.
 ### Non dimostrato, o fuori dalla formalizzazione
 
 * **`H_seed`**: resta un'ipotesi. Quindi "l'algoritmo termina per ogni `n`" è dimostrato solo
-  supponendola (senza ipotesi, fino a `n = 140`).
+  supponendola (senza usare `H_seed`, fino a `n = 140`).
 * **I tempi di calcolo** in operazioni sui bit (`O(n⁴ M(n))`, cioè `Õ(n⁵)`, e `O(n² M(n))` per
   la verifica): sono dimostrati i conteggi, non i tempi.
 * **I dati sperimentali**: le righe 256–2048 della Tabella 3 come teoremi, la colonna "Base
@@ -119,9 +124,9 @@ Tutte le righe sono **dimostrate**, tranne `H_seed`, che è l'ipotesi.
 | §3.3, tabella per `2 ≤ n ≤ 126` | `table_facts` | 125 primi di esattamente `n` bit, generati dalla regola di riferimento |
 | Teorema 1, enunciato principale | `theorem1` | per ogni `n ≥ 2`, sotto `H_seed` |
 | Teorema 1, certificato | `theorem1_certificate` | l'uscita supera il verificatore |
-| Teorema 1, passo 5: lunghezza del certificato | `theorem1_certificate_length` | al più `n - 48` terne, nessuna ipotesi |
-| Teorema 1, verifica incondizionata | `theorem1_verification` | nessuna ipotesi |
-| Teorema 1, `< n³` candidati, `≤ 3n³ + 9n²` potenze | `theorem1_counts` | nessuna ipotesi |
+| Teorema 1, passo 5: lunghezza del certificato | `theorem1_certificate_length` | al più `n - 48` terne, senza usare `H_seed` |
+| Teorema 1, verifica incondizionata | `theorem1_verification` | senza usare `H_seed` |
+| Teorema 1, `< n³` candidati, `≤ 3n³ + 9n²` potenze | `theorem1_counts` | senza usare `H_seed` |
 | Teorema 1, candidati tutti `< 2^n` | `theorem1_candidates_lt` | fase 1 e fase 2 |
 | Equazioni (4.1), (4.2), (4.3) | `eq_4_1`, `eq_4_2`, `eq_4_3` | |
 | §5, `q(64)` e `q(128)` | `section5_values` | ricalcolati dal nucleo di Lean |
@@ -207,7 +212,7 @@ interni, a volte un po' più generali. Punti in cui la scrittura in Lean richied
    giri. Il Teorema 1 dimostra che, sotto `H_seed`, il risultato non è mai `none`.
 6. **L'algoritmo applica solo il test (2.2)**, come nel paper. La condizione `2k < p` non viene
    controllata durante la generazione: è dimostrata. La controlla invece il verificatore dei
-   certificati, che deve valere senza ipotesi.
+   certificati, che deve valere senza usare `H_seed`.
 7. **Le disuguaglianze con esponenti frazionari** di (4.1) sono scritte tra interi elevando alla
    quarta (per esempio `log₂ D < n/4` diventa `D⁴ < 2^n`).
 8. **I conteggi** sono dimostrati su una copia dell'algoritmo che in più conta candidati e prove
@@ -224,7 +229,7 @@ interni, a volte un po' più generali. Punti in cui la scrittura in Lean richied
 * **M5 — fatto.** Enunciati parola per parola (`Paper.lean`); tabella per `2 ≤ n ≤ 126` e quindi
   Teorema 1 per ogni `n ≥ 2`; algoritmo senza controlli in più rispetto al paper; verificatore
   di certificati; conteggi; lunghezza del certificato; equazioni (4.1)–(4.3); Remark 1, 2, 3;
-  valori del §5; lunghezze da 2 a 140 senza ipotesi.
+  valori del §5; lunghezze da 2 a 140 senza usare `H_seed`.
 * **M6 — da fare: rifinitura e pubblicazione.** Controllo automatico su GitHub a ogni modifica;
   licenza; versione etichettata e archiviata con DOI da citare nel preprint; paragrafo sulla
   formalizzazione per il preprint; eventuale pulizia tecnica (import minimi, sistema dei moduli)
@@ -245,6 +250,12 @@ interni, a volte un po' più generali. Punti in cui la scrittura in Lean richied
 * **Tabella.** I 125 primi sono dati; Lean ne ricontrolla la primalità (per divisioni successive
   fino a 24 bit; oltre, con un anello di Pocklington a partire dalla voce di `⌊n/2⌋ + 2` bit) e
   ricontrolla che siano quelli prodotti dalla regola di riferimento del §3.3.
+
+## Licenza
+
+Il codice e la documentazione di questo repository sono distribuiti con licenza MIT: vedi il file
+[`LICENSE`](LICENSE). Il preprint non fa parte del repository. Mathlib, da cui il progetto
+dipende, è distribuita separatamente con la propria licenza (Apache 2.0).
 
 ## Riferimenti utili
 

@@ -123,7 +123,7 @@ set_option maxRecDepth 100000 in
 /-- Il kernel riesegue l'algoritmo per tutte le lunghezze da 127 a 140. -/
 theorem lengths_127_140_check : (List.range' 127 14).all lengthOK = true := by decide +kernel
 
-/-- Per `127 ≤ n ≤ 140` l'algoritmo restituisce un risultato (senza ipotesi) e ogni terna del
+/-- Per `127 ≤ n ≤ 140` l'algoritmo restituisce un risultato (senza usare `H_seed`) e ogni terna del
 certificato usa la base 2. -/
 theorem Bcert_of_le_140 {n : ℕ} (h127 : 127 ≤ n) (h140 : n ≤ 140) :
     ∃ q cert, Bcert n = some (q, cert) ∧ ∀ t ∈ cert, t.2.2 = 2 := by
@@ -141,7 +141,7 @@ theorem Bcert_of_le_140 {n : ℕ} (h127 : 127 ≤ n) (h140 : n ≤ 140) :
   · simp at hok
 
 /-- **§5, "tutte le 139 lunghezze `2 ≤ n ≤ 140`".** Per ciascuna l'algoritmo restituisce un primo
-di esattamente `n` bit. **Senza ipotesi**: per queste lunghezze `H_seed` non serve, perché il
+di esattamente `n` bit. **Senza usare `H_seed`**: per queste lunghezze non serve, perché il
 calcolo è eseguito e ricontrollato dal kernel. -/
 theorem all_lengths_le_140 {n : ℕ} (h2 : 2 ≤ n) (h140 : n ≤ 140) :
     ∃ r, B n = some r ∧ r.Prime ∧ 2 ^ (n - 1) ≤ r ∧ r < 2 ^ n := by

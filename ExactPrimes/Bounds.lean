@@ -5,7 +5,7 @@ import ExactPrimes.Thresholds
 /-!
 # Disuguaglianze aritmetiche su `D`, `L` e sul seme (passo 1 della dimostrazione del Teorema 1)
 
-Tutte senza ipotesi. Servono sia alla correttezza (`Soundness.lean`) sia alla terminazione
+Tutte senza usare `H_seed`. Servono sia alla correttezza (`Soundness.lean`) sia alla terminazione
 (`Completeness.lean`).
 -/
 

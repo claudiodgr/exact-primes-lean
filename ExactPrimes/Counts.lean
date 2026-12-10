@@ -11,7 +11,7 @@ Versione "strumentata" dell'algoritmo: le stesse funzioni, che in più contano
 Come nel paper, ogni prova di base costa due potenze modulari (`a^(2k) mod N` e la sua potenza
 `p`-esima), quindi `modPowers n = 2 · baseTrials n`.
 
-Risultati (per `n ≥ 127`, **senza ipotesi**):
+Risultati (per `n ≥ 127`, **senza usare `H_seed`**):
 
 * `BcertC_fst`: la versione strumentata restituisce esattamente lo stesso risultato di `Bcert`;
 * `candidates_lt`: meno di `n³` candidati;
@@ -255,7 +255,7 @@ theorem climbC_cands_le {n : ℕ} (hn : 2 ≤ n) : ∀ (fuel p : ℕ) (acc : Lis
         omega
 
 /-- Lunghezza della catena di fase 1: ogni gradino aumenta il numero di bit di almeno uno e i
-primi sotto `L` hanno al più `n - 2` bit (senza ipotesi). -/
+primi sotto `L` hanno al più `n - 2` bit (senza usare `H_seed`). -/
 theorem climb_length {n : ℕ} (hn : 2 ≤ n) : ∀ {fuel p : ℕ} {acc : List (ℕ × ℕ × ℕ)} {p' : ℕ}
     {chain : List (ℕ × ℕ × ℕ)}, 0 < p → climb (L n) fuel p acc = some (p', chain) →
     chain.length ≤ acc.length + (n - 1 - Nat.size p)
@@ -289,7 +289,7 @@ theorem climb_length {n : ℕ} (hn : 2 ≤ n) : ∀ {fuel p : ℕ} {acc : List (
 
 /-- **Lunghezza del certificato** (passo 5 del Teorema 1, "gli `O(n)` anelli registrati"): il
 certificato restituito contiene al più `n - 48` terne, perché il seme ha 48 bit e ogni gradino
-ne aggiunge almeno uno. Senza ipotesi. -/
+ne aggiunge almeno uno. Senza usare `H_seed`. -/
 theorem Bcert_length_le {n q : ℕ} {cert : List (ℕ × ℕ × ℕ)} (hn : 127 ≤ n)
     (h : Bcert n = some (q, cert)) : cert.length ≤ n - 48 := by
   unfold Bcert at h
@@ -306,7 +306,7 @@ theorem Bcert_length_le {n q : ℕ} {cert : List (ℕ × ℕ × ℕ)} (hn : 127 
       simp only [List.length_nil, List.length_append, List.length_cons] at hlen ⊢
       omega
 
-/-- L'invariante `p (n² + 1) < 2^(n-2)` si conserva lungo la salita (senza ipotesi). -/
+/-- L'invariante `p (n² + 1) < 2^(n-2)` si conserva lungo la salita (senza usare `H_seed`). -/
 theorem climb_inv {n : ℕ} (hn : 2 ≤ n) : ∀ {fuel p : ℕ} {acc : List (ℕ × ℕ × ℕ)} {p' : ℕ}
     {chain : List (ℕ × ℕ × ℕ)}, 0 < p → p * (n ^ 2 + 1) < 2 ^ (n - 2) →
     climb (L n) fuel p acc = some (p', chain) → 0 < p' ∧ p' * (n ^ 2 + 1) < 2 ^ (n - 2)
@@ -434,7 +434,7 @@ theorem phase2_candidate_lt {n p k : ℕ} (hn : 1 ≤ n) (hp0 : 0 < p)
 /-! ### Le formule numerate (4.2) e (4.3) del paper -/
 
 /-- **Equazione (4.2).** Il primo `p_r` su cui la fase 1 si ferma soddisfa
-`L ≤ p_r < 2^(n-2) / (n² + 1)` (senza ipotesi). -/
+`L ≤ p_r < 2^(n-2) / (n² + 1)` (senza usare `H_seed`). -/
 theorem eq_4_2 {n p : ℕ} {chain : List (ℕ × ℕ × ℕ)} (hn : 127 ≤ n)
     (h : climb (L n) n seed [] = some (p, chain)) :
     L n ≤ p ∧ p * (n ^ 2 + 1) < 2 ^ (n - 2) := by
