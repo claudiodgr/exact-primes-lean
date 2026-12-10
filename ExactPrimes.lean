@@ -18,6 +18,8 @@ public import ExactPrimes.Completeness
 public import ExactPrimes.Main
 public import ExactPrimes.Counts
 public import ExactPrimes.Examples
+public import ExactPrimes.Paper
+public import ExactPrimes.Audit
 
 /-!
 # ExactPrimes
