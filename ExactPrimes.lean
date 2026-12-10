@@ -4,6 +4,8 @@ Released under the MIT license as described in the file LICENSE.
 -/
 module
 
+public import ExactPrimes.Pocklington
+
 /-!
 # ExactPrimes
 
