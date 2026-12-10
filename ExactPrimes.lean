@@ -17,6 +17,7 @@ public import ExactPrimes.Hypothesis
 public import ExactPrimes.Completeness
 public import ExactPrimes.Main
 public import ExactPrimes.Counts
+public import ExactPrimes.Examples
 
 /-!
 # ExactPrimes
