@@ -91,7 +91,8 @@ I dettagli sono nella sezione "Che cosa non è formalizzato".
 * Roberto legge `Paper.lean` accanto al PDF: che gli enunciati dicano ciò che intende l'autore è
   l'unica cosa che Lean non può controllare.
 * Compilazione indipendente sul Mac.
-* Tappa M6: controllo automatico su GitHub, licenza, versione con DOI, paragrafo per il preprint.
+* Tappa M6: controllo automatico su GitHub, versione con DOI, paragrafo per il preprint. Già
+  fatti il 10 dicembre 2026: licenza MIT e repository pubblico.
 
 ## Da dove cominciare
 
@@ -230,10 +231,10 @@ interni, a volte un po' più generali. Punti in cui la scrittura in Lean richied
   Teorema 1 per ogni `n ≥ 2`; algoritmo senza controlli in più rispetto al paper; verificatore
   di certificati; conteggi; lunghezza del certificato; equazioni (4.1)–(4.3); Remark 1, 2, 3;
   valori del §5; lunghezze da 2 a 140 senza usare `H_seed`.
-* **M6 — da fare: rifinitura e pubblicazione.** Controllo automatico su GitHub a ogni modifica;
-  licenza; versione etichettata e archiviata con DOI da citare nel preprint; paragrafo sulla
-  formalizzazione per il preprint; eventuale pulizia tecnica (import minimi, sistema dei moduli)
-  e contributo a Mathlib (in `Mathlib/Tactic/Primality/Producers.lean` c'è un
+* **M6 — in corso: rifinitura e pubblicazione.** Fatti: licenza MIT e repository pubblico
+  (10 dicembre 2026). Da fare: controllo automatico su GitHub a ogni modifica; versione
+  etichettata e archiviata con DOI da citare nel preprint; paragrafo sulla formalizzazione per il
+  preprint; eventuale pulizia tecnica (import minimi, sistema dei moduli) e contributo a Mathlib (in `Mathlib/Tactic/Primality/Producers.lean` c'è un
   `TODO: add more witness types (Pocklington variants)`).
 
 ## Note sulle dimostrazioni
@@ -251,11 +252,15 @@ interni, a volte un po' più generali. Punti in cui la scrittura in Lean richied
   fino a 24 bit; oltre, con un anello di Pocklington a partire dalla voce di `⌊n/2⌋ + 2` bit) e
   ricontrolla che siano quelli prodotti dalla regola di riferimento del §3.3.
 
-## Licenza
+## Autori e licenza
 
-Il codice e la documentazione di questo repository sono distribuiti con licenza MIT: vedi il file
-[`LICENSE`](LICENSE). Il preprint non fa parte del repository. Mathlib, da cui il progetto
-dipende, è distribuita separatamente con la propria licenza (Apache 2.0).
+* **Claudio Di Grazia** ([@claudiodgr](https://github.com/claudiodgr)): formalizzazione in Lean.
+* **Roberto Pillitteri** ([@robitec97](https://github.com/robitec97)): autore del preprint.
+
+Il codice e la documentazione di questo repository sono distribuiti con licenza MIT, copyright
+2026 Claudio Di Grazia e Roberto Pillitteri: vedi il file [`LICENSE`](LICENSE). Il preprint non
+fa parte del repository. Mathlib, da cui il progetto dipende, è distribuita separatamente con la
+propria licenza (Apache 2.0).
 
 ## Riferimenti utili
 

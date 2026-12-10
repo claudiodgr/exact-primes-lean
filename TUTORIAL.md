@@ -48,16 +48,19 @@ e 6. Servono circa 11 GB liberi su disco.
 
 ### Passo 4 — Scarica il progetto da GitHub
 
-Il repository è privato, quindi GitHub deve riconoscerti. Il modo più semplice è farlo fare a
-VS Code.
+Il repository è pubblico: per scaricarlo non serve accedere a GitHub.
 
 - **Cosa fai:**
   1. apri VS Code;
   2. `Cmd+Shift+P`, scrivi `Git: Clone`, Invio;
-  3. scegli **Clone from GitHub**; la prima volta si apre il browser per l'accesso: autorizza;
-  4. scegli `claudiodgr/exact-primes-lean`;
-  5. scegli la cartella dove metterlo (per esempio *Documenti*);
-  6. alla domanda finale scegli **Open**.
+  3. incolla questo indirizzo e premi Invio:
+
+     ```
+     https://github.com/claudiodgr/exact-primes-lean.git
+     ```
+
+  4. scegli la cartella dove metterlo (per esempio *Documenti*);
+  5. alla domanda finale scegli **Open**.
 - **Cosa ottieni:** VS Code aperto sulla cartella `exact-primes-lean`, con l'elenco dei file a
   sinistra (`ExactPrimes`, `Esperimenti.lean`, `README.md`, `TUTORIAL.md`, …).
 - **Attenzione:** per ora non aprire i file `.lean`. Prima va scaricata Mathlib (passo 5).
@@ -351,7 +354,7 @@ nella pull request.
 | Cosa vedi | Cosa fare |
 |---|---|
 | `lake: command not found` | chiudi e riapri il Terminale (o VS Code) dopo aver installato elan |
-| al passo 4 GitHub non mostra il repository | controlla di aver fatto l'accesso con l'utente `claudiodgr` |
+| al passo 4 VS Code chiede di accedere a GitHub | per scaricare non serve: incolla l'indirizzo completo indicato al passo 4 |
 | la compilazione parte da Mathlib e non finisce | `Ctrl+C`, poi `lake exe cache get`, poi `lake build` |
 | errori dopo un aggiornamento | `lake exe cache get`, poi `lake build` |
 | `lake build` sembra fermo su `SmallTable` | è normale: sta ricontrollando i 125 primi della tabella; aspetta un paio di minuti |
