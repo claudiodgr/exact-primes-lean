@@ -16,6 +16,9 @@ open ExactPrimes
 #print axioms exists_witness
 #print axioms seed_prime
 #print axioms not_HAP
+#print axioms q_spec
+#print axioms verifyCert_sound
+#print axioms Bcert_verifies
 #print axioms B_sound
 #print axioms two_mul_sq_lt_two_pow
 #print axioms B_128

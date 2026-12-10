@@ -1,10 +1,13 @@
 import ExactPrimes.Pocklington
 import ExactPrimes.Seed
 import ExactPrimes.Algorithm
-import ExactPrimes.Soundness
-import ExactPrimes.Hypothesis
+import ExactPrimes.SmallTableData
+import ExactPrimes.SmallTable
 import ExactPrimes.SmoothCount
 import ExactPrimes.Thresholds
+import ExactPrimes.Bounds
+import ExactPrimes.Soundness
+import ExactPrimes.Hypothesis
 import ExactPrimes.Completeness
 import ExactPrimes.Main
 import ExactPrimes.Examples

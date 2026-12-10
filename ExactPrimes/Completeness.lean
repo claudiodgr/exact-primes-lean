@@ -2,6 +2,7 @@ import Mathlib
 import ExactPrimes.Soundness
 import ExactPrimes.Hypothesis
 import ExactPrimes.Thresholds
+import ExactPrimes.Bounds
 
 /-!
 # Teorema 1, terminazione: sotto `H_seed` l'algoritmo `B(n)` non fallisce mai
@@ -11,8 +12,7 @@ Il file segue i passi 1–4 della dimostrazione del paper.
 * Strumenti: `linkCheck_of_witness` (un testimone di Pocklington supera il controllo booleano),
   `scan_isSome` (se un moltiplicatore certificabile sta nell'intervallo, la scansione trova
   qualcosa), `Psi_mono`, e due lemmi sui logaritmi in base 2.
-* Passo 1 (disuguaglianze di soglia): `le_D_mul_L`, `mul_D_lt_of_lt_L`, `D_sq_mul_le`,
-  `four_D_lt_L`, `two_pow_56_mul_le`.
+* Passo 1 (disuguaglianze di soglia): in `Bounds.lean`.
 * Passo 2 (un gradino della salita): `exists_link_B3`.
 * Passo 3 (tutta la salita e finestra di atterraggio): `climb_complete`.
 * Passo 4 (atterraggio esatto): `landing_complete`.
@@ -57,8 +57,8 @@ theorem linkCheck_of_witness {p k a : ℕ} (hk : 0 < k) (hkp : 2 * k < p)
   have e2 : Nat.gcd (a ^ (2 * k) % (2 * k * p + 1) - 1) (2 * k * p + 1) = 1 := by
     rw [Nat.gcd_comm, Nat.gcd_rec, ← hmod, ← Nat.gcd_rec, Nat.gcd_comm]
     exact h2
-  simp only [linkCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, powMod_def]
-  exact ⟨⟨⟨hk, hkp⟩, e1⟩, e2⟩
+  simp only [linkCheck, cert22, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, powMod_def]
+  exact ⟨⟨hk, hkp⟩, e1, e2⟩
 
 /-- I primi `≤ 5` sono esattamente le tre basi della salita. -/
 theorem mem_B3 {a : ℕ} (ha : a.Prime) (h : a ≤ 5) : a ∈ B3 := by
@@ -72,7 +72,7 @@ theorem mem_B9 {a : ℕ} (ha : a.Prime) (h : a ≤ 23) : a ∈ B9 := by
 
 /-- Se nell'intervallo scandito c'è un moltiplicatore certificabile, la scansione ha successo. -/
 theorem scan_isSome {bases : List ℕ} {p : ℕ} : ∀ {c lo k a : ℕ}, lo ≤ k → k < lo + c →
-    a ∈ bases → linkCheck p k a = true → (scan bases p lo c).isSome = true
+    a ∈ bases → cert22 p k a = true → (scan bases p lo c).isSome = true
   | 0, lo, k, a, h1, h2, _, _ => by omega
   | c + 1, lo, k, a, h1, h2, ha, hc => by
     rw [scan]
@@ -113,90 +113,6 @@ theorem le_mul_logb_two {p e j : ℕ} (hp : 0 < p) (h : 2 ^ e ≤ p ^ j) :
   rw [Real.log_pow, Real.log_pow] at hlog
   rw [← Real.log_div_log, mul_div_assoc', le_div_iff₀ hlog2]
   exact hlog
-
-/-! ### Passo 1: disuguaglianze di soglia -/
-
-theorem D_pos {n : ℕ} (hn : 1 ≤ n) : 0 < D n := by
-  have : 0 < n := hn
-  unfold D
-  positivity
-
-/-- `L = ⌈2^(n-2) / D⌉` soddisfa `2^(n-2) ≤ D · L`. -/
-theorem le_D_mul_L {n : ℕ} (hn : 1 ≤ n) : 2 ^ (n - 2) ≤ D n * L n := by
-  have hD := D_pos hn
-  unfold L
-  have hdm := Nat.div_add_mod (2 ^ (n - 2) + D n - 1) (D n)
-  have hlt := Nat.mod_lt (2 ^ (n - 2) + D n - 1) hD
-  omega
-
-/-- Se `p < L` allora `p · D < 2^(n-2)`. -/
-theorem mul_D_lt_of_lt_L {n p : ℕ} (hn : 1 ≤ n) (h : p < L n) : p * D n < 2 ^ (n - 2) := by
-  have hD := D_pos hn
-  have h1 : D n * (p + 1) ≤ D n * L n := Nat.mul_le_mul_left _ h
-  have h2 : D n * L n ≤ 2 ^ (n - 2) + D n - 1 := by
-    unfold L
-    exact Nat.mul_div_le _ _
-  have hA : 0 < 2 ^ (n - 2) := by positivity
-  have e : D n * (p + 1) = p * D n + D n := by ring
-  omega
-
-/-- `D² · 2^44 ≤ 2^n` per `n ≥ 127`: in particolare `D` è molto più piccolo di `2^(n/2)`. -/
-theorem D_sq_mul_le {n : ℕ} (hn : 127 ≤ n) : D n ^ 2 * 2 ^ 44 ≤ 2 ^ n := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num [D]
-  | succ n hn ih =>
-    have hnn : 127 * n ≤ n * n := Nat.mul_le_mul_right n hn
-    have h1 : 8 * (n + 1) ^ 2 ≤ 9 * n ^ 2 := by nlinarith
-    have h2 : 8 * ((n + 1) ^ 2 + 1) ≤ 9 * (n ^ 2 + 1) := by nlinarith
-    have h3 : 64 * D (n + 1) ≤ 81 * D n := by
-      have h12 := Nat.mul_le_mul h1 h2
-      unfold D
-      calc 64 * (2 * (n + 1) ^ 2 * ((n + 1) ^ 2 + 1))
-          = 2 * (8 * (n + 1) ^ 2 * (8 * ((n + 1) ^ 2 + 1))) := by ring
-        _ ≤ 2 * (9 * n ^ 2 * (9 * (n ^ 2 + 1))) := Nat.mul_le_mul_left _ h12
-        _ = 81 * (2 * n ^ 2 * (n ^ 2 + 1)) := by ring
-    have h4 : (64 * D (n + 1)) ^ 2 ≤ (81 * D n) ^ 2 := Nat.pow_le_pow_left h3 2
-    have h5 : D (n + 1) ^ 2 * 2 ^ 44 * 4096 ≤ 2 ^ (n + 1) * 4096 := by
-      calc D (n + 1) ^ 2 * 2 ^ 44 * 4096 = (64 * D (n + 1)) ^ 2 * 2 ^ 44 := by ring
-        _ ≤ (81 * D n) ^ 2 * 2 ^ 44 := Nat.mul_le_mul_right _ h4
-        _ = 6561 * (D n ^ 2 * 2 ^ 44) := by ring
-        _ ≤ 6561 * 2 ^ n := Nat.mul_le_mul_left _ ih
-        _ ≤ 8192 * 2 ^ n := Nat.mul_le_mul_right _ (by norm_num)
-        _ = 2 ^ (n + 1) * 4096 := by ring
-    exact Nat.le_of_mul_le_mul_right h5 (by norm_num)
-
-/-- `4D < L` per `n ≥ 127` (parte di (4.1) nel paper). -/
-theorem four_D_lt_L {n : ℕ} (hn : 127 ≤ n) : 4 * D n < L n := by
-  by_contra hle
-  have hle' : L n ≤ 4 * D n := by omega
-  have h1 : D n * L n ≤ D n * (4 * D n) := Nat.mul_le_mul_left _ hle'
-  have h2 := le_D_mul_L (n := n) (by omega)
-  have h3 := D_sq_mul_le hn
-  have e : D n * (4 * D n) = 4 * D n ^ 2 := by ring
-  have hpown : 2 ^ n = 4 * 2 ^ (n - 2) := by
-    have hn2 : n = (n - 2) + 2 := by omega
-    conv_lhs => rw [hn2]
-    rw [pow_add]
-    ring
-  have hD2 : 0 < D n ^ 2 := by
-    have := D_pos (n := n) (by omega)
-    positivity
-  omega
-
-/-- `2^56 (n² + 1) ≤ 2^(n-2)` per `n ≥ 127`: serve a far partire la salita dal seme. -/
-theorem two_pow_56_mul_le {n : ℕ} (hn : 127 ≤ n) : 2 ^ 56 * (n ^ 2 + 1) ≤ 2 ^ (n - 2) := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih =>
-    have e : 2 ^ (n + 1 - 2) = 2 * 2 ^ (n - 2) := by
-      rw [← pow_succ']
-      congr 1
-      omega
-    have h1 : (n + 1) ^ 2 + 1 ≤ 2 * (n ^ 2 + 1) := by nlinarith
-    rw [e]
-    calc 2 ^ 56 * ((n + 1) ^ 2 + 1) ≤ 2 ^ 56 * (2 * (n ^ 2 + 1)) := Nat.mul_le_mul_left _ h1
-      _ = 2 * (2 ^ 56 * (n ^ 2 + 1)) := by ring
-      _ ≤ 2 * 2 ^ (n - 2) := Nat.mul_le_mul_left _ ih
 
 /-! ### Passo 2: un gradino della salita -/
 
@@ -310,9 +226,11 @@ theorem climb_complete (h : HSeed) {n : ℕ} (hn : 127 ≤ n) :
       have hp0 : 0 < p := hp.pos
       obtain ⟨k, a, hk1, hk2, haB, hchk⟩ := exists_link_B3 h hp hseed
       have hsome := scan_isSome (bases := B3) (p := p) (lo := 1) (c := Nat.size p ^ 2)
-        hk1 (by omega) haB hchk
+        hk1 (by omega) haB (linkCheck_iff.1 hchk).2.2
       obtain ⟨⟨k', a'⟩, hs⟩ := Option.isSome_iff_exists.1 hsome
-      obtain ⟨hk'1, hk'2, hchk'⟩ := scan_some hs
+      obtain ⟨hk'1, hk'2, hcert'⟩ := scan_some hs
+      have hchk' : linkCheck p k' a' = true :=
+        linkCheck_iff.2 ⟨by omega, two_mul_lt_of_le_sq hseed (by omega), hcert'⟩
       have hs' : scan B3 p 1 (bit p ^ 2) = some (k', a') := hs
       simp only [hLp, ite_false, hs']
       -- dati sul nuovo primo
@@ -526,13 +444,12 @@ theorem landing_complete (h : HSeed) {n : ℕ} (hn : 127 ≤ n) {p : ℕ} (hp : 
         (2 ^ (n - 2) + p - 1) / p) := by
     omega
   unfold landing
-  exact scan_isSome hkmin_le hfin (mem_B9 ha ha23) hchk
+  exact scan_isSome hkmin_le hfin (mem_B9 ha ha23) (linkCheck_iff.1 hchk).2.2
 
 /-! ### Conclusione -/
 
-/-- **Teorema 1, terminazione (condizionata a `H_seed`).** Per ogni `n ≥ 127` l'algoritmo
-`B(n)` restituisce un valore. -/
-theorem B_complete (h : HSeed) {n : ℕ} (hn : 127 ≤ n) : ∃ q, B n = some q := by
+/-- Terminazione dei passi 2–4 sotto `H_seed`, per `n ≥ 127`. -/
+theorem Blarge_complete (h : HSeed) {n : ℕ} (hn : 127 ≤ n) : ∃ q, Blarge n = some q := by
   have hinit : seed * (n ^ 2 + 1) < 2 ^ (n - 2) := by
     have h1 := two_pow_56_mul_le hn
     have h2 : seed < 2 ^ 56 := by decide +kernel
@@ -543,6 +460,14 @@ theorem B_complete (h : HSeed) {n : ℕ} (hn : 127 ≤ n) : ∃ q, B n = some q 
     climb_complete h hn n seed [] seed_prime le_rfl hinit (Nat.le_add_right _ _)
   have hland := landing_complete h hn hpr hseedpr hLpr hup
   obtain ⟨⟨k, a⟩, hka⟩ := Option.isSome_iff_exists.1 hland
-  exact ⟨2 * k * pr + 1, by simp [B, Bcert, hcl, hka]⟩
+  exact ⟨2 * k * pr + 1, by simp [Blarge, Bcert, hcl, hka]⟩
+
+/-- **Teorema 1, terminazione (condizionata a `H_seed`).** Per ogni `n ≥ 2` l'algoritmo `B(n)`
+restituisce un valore: dalla tabella per `n ≤ 126`, dai passi 2–4 per `n ≥ 127`. -/
+theorem B_complete (h : HSeed) {n : ℕ} (_hn : 2 ≤ n) : ∃ q, B n = some q := by
+  unfold B
+  split_ifs with h126
+  · exact ⟨q n, rfl⟩
+  · exact Blarge_complete h (by omega)
 
 end ExactPrimes

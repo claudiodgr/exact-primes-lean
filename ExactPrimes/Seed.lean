@@ -5,8 +5,9 @@ import ExactPrimes.Pocklington
 # Certificati di catena e primo seme `p₀`
 
 Un *anello* di catena porta da un primo `p` al primo `N = 2kp + 1` con una base `a`.
-`linkCheck` è il controllo booleano (eseguito dal kernel di Lean, senza `native_decide`);
-`prime_of_linkCheck` dimostra che un controllo riuscito implica la primalità.
+`cert22` è il test (2.2) del paper; `linkCheck` aggiunge le condizioni `k ≥ 1` e `2k < p`
+(eseguiti dal kernel di Lean, senza `native_decide`); `prime_of_linkCheck` dimostra che un
+controllo riuscito implica la primalità.
 
 La catena del seme è quella del §3.1 del paper (OEIS A059411):
 `5 → 11 → 23 → 47 → 283 → … → 227290878674737`, tutta certificata con la base 2.
@@ -16,16 +17,25 @@ namespace ExactPrimes
 
 open Mathlib.Tactic.Primality (powMod powMod_def)
 
-/-- Controllo di un anello `p ↦ 2kp + 1` con base `a`. -/
-def linkCheck (p k a : ℕ) : Bool :=
-  decide (0 < k) && decide (2 * k < p) &&
-    (powMod a (2 * k * p) (2 * k * p + 1) == 1) &&
+/-- Il test (2.2) del paper sul candidato `N = 2kp + 1` con base `a`:
+`a^(N-1) ≡ 1 (mod N)` e `gcd(a^(2k) - 1, N) = 1`. È ciò che l'algoritmo chiama "certificare". -/
+def cert22 (p k a : ℕ) : Bool :=
+  (powMod a (2 * k * p) (2 * k * p + 1) == 1) &&
     (Nat.gcd (powMod a (2 * k) (2 * k * p + 1) - 1) (2 * k * p + 1) == 1)
+
+/-- Controllo completo di un anello `p ↦ 2kp + 1` con base `a`: `k ≥ 1`, `2k < p` e test (2.2).
+È ciò che fa il verificatore del certificato. -/
+def linkCheck (p k a : ℕ) : Bool :=
+  decide (0 < k) && decide (2 * k < p) && cert22 p k a
+
+theorem linkCheck_iff {p k a : ℕ} :
+    linkCheck p k a = true ↔ 0 < k ∧ 2 * k < p ∧ cert22 p k a = true := by
+  simp [linkCheck, and_assoc]
 
 theorem prime_of_linkCheck {p k a : ℕ} (hp : p.Prime) (h : linkCheck p k a = true) :
     (2 * k * p + 1).Prime := by
-  simp only [linkCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, powMod_def] at h
-  obtain ⟨⟨⟨hk, hkp⟩, h1⟩, h2⟩ := h
+  simp only [linkCheck, cert22, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, powMod_def] at h
+  obtain ⟨⟨hk, hkp⟩, h1, h2⟩ := h
   have hp0 := hp.pos
   have hpos : 0 < 2 * k * p := by positivity
   set N := 2 * k * p + 1 with hN

@@ -27,9 +27,10 @@ def B9 : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23]
 /-- Numero di bit: `bit p = ⌊log₂ p⌋ + 1`. -/
 abbrev bit (p : ℕ) : ℕ := Nat.size p
 
-/-- Prima base della lista che certifica l'anello `p ↦ 2kp + 1`. -/
+/-- Prima base della lista che certifica il candidato `2kp + 1`, cioè che supera il test (2.2).
+Come nel paper, l'algoritmo non controlla `2k < p`: che valga sempre è dimostrato a parte. -/
 def findBase (bases : List ℕ) (p k : ℕ) : Option ℕ :=
-  bases.find? (fun a => linkCheck p k a)
+  bases.find? (fun a => cert22 p k a)
 
 /-- Scansione di `c` moltiplicatori consecutivi a partire da `lo`, in ordine crescente:
 restituisce il primo `(k, a)` certificato. -/
@@ -73,7 +74,8 @@ def Bcert (n : ℕ) : Option (ℕ × List (ℕ × ℕ × ℕ)) :=
     | none => none
     | some (k, a) => some (2 * k * p + 1, chain ++ [(p, k, a)])
 
-/-- Il primo restituito da `B(n)`. -/
-def B (n : ℕ) : Option ℕ := (Bcert n).map Prod.fst
+/-- Il primo restituito dai passi 2–4 (regime `n ≥ 127`). L'algoritmo completo `B`, con la
+tabella per `2 ≤ n ≤ 126`, è definito in `SmallTable.lean`. -/
+def Blarge (n : ℕ) : Option ℕ := (Bcert n).map Prod.fst
 
 end ExactPrimes
