@@ -22,7 +22,8 @@ Dizionario minimo:
 * `B n = some q` significa "l'algoritmo `B(n)` termina e restituisce `q`".
 
 Non formalizzati: i costi in operazioni sui bit (`O(n⁴ M(n))`, `O(n² M(n))`), i valori
-approssimati e i censimenti numerici del Remark 3 e del §5, la Tabella 1 e tutto il §6.
+approssimati e i censimenti numerici del Remark 3 e del §5 (delle lunghezze generate sono
+verificate quelle fino a 140; della Tabella 3 la riga 128), la Tabella 1 e tutto il §6.
 -/
 
 namespace ExactPrimes.Paper
@@ -172,6 +173,14 @@ theorem theorem1_verification {n q : ℕ} {cert : List (ℕ × ℕ × ℕ)}
     (h : verifyCert n q cert = true) : q.Prime ∧ 2 ^ (n - 1) ≤ q ∧ q < 2 ^ n :=
   verifyCert_sound h
 
+/-- **Teorema 1, passo 5: "gli `O(n)` anelli registrati".** Il certificato restituito contiene
+al più `n - 48` terne: il seme ha 48 bit e ogni gradino ne aggiunge almeno uno. Il verificatore
+controlla quindi i 14 anelli fissi del seme e al più `n - 48` anelli registrati, con una sola
+base ciascuno. Senza ipotesi. -/
+theorem theorem1_certificate_length {n q : ℕ} {cert : List (ℕ × ℕ × ℕ)} (hn : 127 ≤ n)
+    (h : Bcert n = some (q, cert)) : cert.length ≤ n - 48 :=
+  Bcert_length_le hn h
+
 /-- **Teorema 1, conteggi** (`n ≥ 127`, senza ipotesi). La generazione esamina meno di `n³`
 candidati ed esegue al più `3n³ + 9n²` potenze modulari. -/
 theorem theorem1_counts {n : ℕ} (hn : 127 ≤ n) :
@@ -221,16 +230,33 @@ theorem section5_values : B 64 = some 9223372646902029691 ∧
   unfold B
   simp only [show (64 : ℕ) ≤ 126 by norm_num, ↓reduceIte, q_64]
 
-/-- **Tabella 3, riga `n = 128`.** 10 + 1 gradini e 372 candidati. -/
+/-- **Tabella 3, riga `n = 128`.** 10 + 1 gradini, 372 candidati, base `a = 2` su ogni anello. -/
 theorem table3_128 : candidates 128 = 372 ∧
-    (Bcert 128).map (fun x => x.2.length) = some 11 :=
-  ⟨candidates_128, by decide +kernel⟩
+    (Bcert 128).map (fun x => x.2.length) = some 11 ∧
+    (Bcert 128).map (fun x => x.2.all (fun t => t.2.2 == 2)) = some true := by
+  refine ⟨candidates_128, ?_, ?_⟩ <;> rw [Bcert_128] <;> rfl
 
-/-- **§5.** La base 2 non basta in generale: per `p = 430089224920139`, `k = 832`,
-`N = 715668470267111297` serve la base 3. -/
-theorem section5_base3 : Nat.Prime 430089224920139 ∧ Nat.Prime 715668470267111297 ∧
-    2 ^ 1664 % 715668470267111297 = 1 ∧
+/-- **§5, "All 139 lengths 2 ≤ n ≤ 140 were generated and verified".** Per ogni `2 ≤ n ≤ 140`
+l'algoritmo restituisce un primo di esattamente `n` bit. **Senza ipotesi**: per queste lunghezze
+`H_seed` non serve, perché il calcolo è eseguito e ricontrollato dal nucleo di Lean. -/
+theorem section5_all_lengths {n : ℕ} (h2 : 2 ≤ n) (h140 : n ≤ 140) :
+    ∃ r, B n = some r ∧ r.Prime ∧ 2 ^ (n - 1) ≤ r ∧ r < 2 ^ n :=
+  all_lengths_le_140 h2 h140
+
+/-- **§5.** Per `127 ≤ n ≤ 140` il certificato esiste, supera il verificatore e usa la base
+`a = 2` su ogni anello (senza ipotesi). -/
+theorem section5_certificates {n : ℕ} (h127 : 127 ≤ n) (h140 : n ≤ 140) :
+    ∃ r cert, Bcert n = some (r, cert) ∧ verifyCert n r cert = true ∧ ∀ t ∈ cert, t.2.2 = 2 := by
+  obtain ⟨r, cert, hB, hbase⟩ := Bcert_of_le_140 h127 h140
+  exact ⟨r, cert, hB, Bcert_verifies h127 hB, hbase⟩
+
+/-- **§5.** La base 2 non basta in generale: per il primo di 49 bit `p = 430089224920139` e
+`k = 832 ≤ 49²`, il numero `N = 2kp + 1 = 715668470267111297` è primo con
+`2^1664 ≡ 1 (mod N)`; serve la base 3. -/
+theorem section5_base3 : Nat.Prime 430089224920139 ∧ Nat.size 430089224920139 = 49 ∧
+    832 ≤ 49 ^ 2 ∧ 2 * 832 * 430089224920139 + 1 = 715668470267111297 ∧
+    Nat.Prime 715668470267111297 ∧ 2 ^ 1664 % 715668470267111297 = 1 ∧
     cert22 430089224920139 832 2 = false ∧ cert22 430089224920139 832 3 = true :=
-  ⟨base3_p_prime, base3_example⟩
+  ⟨base3_p_prime, base3_details.1, base3_details.2.1, base3_details.2.2, base3_example⟩
 
 end ExactPrimes.Paper

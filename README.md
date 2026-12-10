@@ -40,13 +40,16 @@ Tutte le righe sono **dimostrate**, tranne `H_seed`, che è l'ipotesi.
 | §3.3, tabella per `2 ≤ n ≤ 126` | `table_facts` | 125 primi di esattamente `n` bit, generati dalla regola di riferimento |
 | Teorema 1, enunciato principale | `theorem1` | per ogni `n ≥ 2`, sotto `H_seed` |
 | Teorema 1, certificato | `theorem1_certificate` | l'uscita supera il verificatore |
+| Teorema 1, passo 5: lunghezza del certificato | `theorem1_certificate_length` | al più `n - 48` terne, nessuna ipotesi |
 | Teorema 1, verifica incondizionata | `theorem1_verification` | nessuna ipotesi |
 | Teorema 1, `< n³` candidati, `≤ 3n³ + 9n²` potenze | `theorem1_counts` | nessuna ipotesi |
 | Teorema 1, candidati tutti `< 2^n` | `theorem1_candidates_lt` | fase 1 e fase 2 |
 | Equazioni (4.1), (4.2), (4.3) | `eq_4_1`, `eq_4_2`, `eq_4_3` | |
 | §5, `q(64)` e `q(128)` | `section5_values` | ricalcolati dal nucleo di Lean |
-| Tabella 3, riga `n = 128` | `table3_128` | 10 + 1 gradini, 372 candidati |
-| §5, esempio in cui serve la base 3 | `section5_base3` | |
+| Tabella 3, riga `n = 128` | `table3_128` | 10 + 1 gradini, 372 candidati, base 2 su ogni anello |
+| §5, tutte le lunghezze `2 ≤ n ≤ 140` | `section5_all_lengths` | primo di esattamente `n` bit, **senza** `H_seed` |
+| §5, certificati per `127 ≤ n ≤ 140` | `section5_certificates` | superano il verificatore; base 2 su ogni anello |
+| §5, esempio in cui serve la base 3 | `section5_base3` | `p` di 49 bit, `k = 832 ≤ 49²` |
 
 Il risultato principale:
 
@@ -66,8 +69,10 @@ progetto e fa fallire la compilazione se una sola usa un assioma non standard (q
   verifica): Mathlib non ha un modello di costo per l'aritmetica a precisione multipla. Sono
   formalizzati i conteggi (candidati e potenze modulari), non i tempi.
 * **I valori approssimati e i censimenti numerici** del Remark 3 e del §5 (percentuali, tempi di
-  esecuzione, le 1922 lunghezze rigenerate, le righe 256–2048 della Tabella 3 come teoremi): sono
-  calcoli esterni. In Lean sono certificati singoli valori (`q(64)`, `q(128)`, la riga 128).
+  esecuzione, le lunghezze rigenerate oltre 140, le righe 256–2048 della Tabella 3, la colonna
+  "Base trials", che dipende dal setaccio preliminare dello script Python): sono calcoli esterni.
+  In Lean sono teoremi `q(64)`, `q(128)`, la riga 128 della Tabella 3 e tutte le lunghezze fino
+  a 140.
 * **La Tabella 1** (soglie esatte di `Ψ`).
 * **Il §6** (famiglia a moltiplicatori lisci): euristiche, esperimenti e un enunciato asintotico
   che usa il teorema di Chebotarev, assente da Mathlib.
@@ -139,7 +144,8 @@ interni, a volte un po' più generali. Punti in cui la scrittura in Lean richied
 * **M4 — fatto.** Teorema 1, terminazione sotto `H_seed` (per `n ≥ 127`).
 * **M5 — fatto.** Enunciati parola per parola (`Paper.lean`); tabella per `2 ≤ n ≤ 126` e quindi
   Teorema 1 per ogni `n ≥ 2`; algoritmo senza controlli in più rispetto al paper; verificatore
-  di certificati; conteggi; equazioni (4.1)–(4.3); Remark 1, 2, 3; valori del §5.
+  di certificati; conteggi; lunghezza del certificato; equazioni (4.1)–(4.3); Remark 1, 2, 3;
+  valori del §5; lunghezze da 2 a 140 senza ipotesi.
 * **M6 — da fare: rifinitura e pubblicazione.** Controllo automatico su GitHub a ogni modifica;
   licenza; versione etichettata e archiviata con DOI da citare nel preprint; paragrafo sulla
   formalizzazione per il preprint; eventuale pulizia tecnica (import minimi, sistema dei moduli)

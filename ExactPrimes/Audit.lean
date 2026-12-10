@@ -54,6 +54,7 @@ open ExactPrimes
 #print axioms Paper.theorem1
 #print axioms Paper.theorem1_certificate
 #print axioms Paper.theorem1_verification
+#print axioms Paper.theorem1_certificate_length
 #print axioms Paper.theorem1_counts
 #print axioms Paper.theorem1_candidates_lt
 #print axioms Paper.eq_4_1
@@ -63,4 +64,6 @@ open ExactPrimes
 /-! ### §5 -/
 #print axioms Paper.section5_values
 #print axioms Paper.table3_128
+#print axioms Paper.section5_all_lengths
+#print axioms Paper.section5_certificates
 #print axioms Paper.section5_base3

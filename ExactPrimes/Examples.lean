@@ -80,9 +80,21 @@ theorem seed_multipliers_minimal : ∀ pk ∈ seedLinks, ∀ j, 1 ≤ j → j < 
 /-! ### §5: valori ed esempi -/
 
 set_option maxRecDepth 100000 in
-/-- `B(128)` restituisce esattamente il primo `q(128)` del paper: il kernel riesegue tutta la
-ricerca. -/
-theorem B_128 : B 128 = some 170141426337963142862402703992910670807 := by decide +kernel
+/-- L'uscita completa per `n = 128`: il primo `q(128)` del paper e il suo certificato, cioè le
+10 terne della salita più quella dell'atterraggio. Il kernel riesegue tutta la ricerca. In ogni
+terna la base è 2. -/
+theorem Bcert_128 : Bcert 128 = some (170141426337963142862402703992910670807,
+    [(227290878674737, 27, 2), (12273707448435799, 36, 2), (883706936287377529, 14, 2),
+      (24743794216046570813, 90, 2), (4453882958888382746341, 51, 2),
+      (454296061806615040126783, 2, 2), (1817184247226460160507133, 6, 2),
+      (21806210966717521926085597, 53, 2), (2311458362472057324165073283, 25, 2),
+      (115572918123602866208253664151, 9, 2),
+      (2080312526224851591748565954719, 40893237, 2)]) := by
+  decide +kernel
+
+/-- `B(128)` restituisce esattamente il primo `q(128)` del paper. -/
+theorem B_128 : B 128 = some 170141426337963142862402703992910670807 := by
+  simp [B, Blarge, Bcert_128]
 
 /-- `q(128)` è un primo di esattamente 128 bit. -/
 theorem q128_spec : Nat.Prime 170141426337963142862402703992910670807 ∧
@@ -99,6 +111,52 @@ theorem base3_p_prime : Nat.Prime 430089224920139 := by
   primality (cert := .witnesses [
     .lucas { root := 2, primeFactors := [2, 7, 239, 367, 373, 938983] },
     .lucas { root := 3, primeFactors := [2, 3, 11, 41, 347] }])
+
+/-- Controllo per una lunghezza `n`: l'algoritmo restituisce un risultato e ogni terna del
+certificato usa la base 2. -/
+def lengthOK (n : ℕ) : Bool :=
+  match Bcert n with
+  | some (_, cert) => cert.all (fun t => t.2.2 == 2)
+  | none => false
+
+set_option maxRecDepth 100000 in
+/-- Il kernel riesegue l'algoritmo per tutte le lunghezze da 127 a 140. -/
+theorem lengths_127_140_check : (List.range' 127 14).all lengthOK = true := by decide +kernel
+
+/-- Per `127 ≤ n ≤ 140` l'algoritmo restituisce un risultato (senza ipotesi) e ogni terna del
+certificato usa la base 2. -/
+theorem Bcert_of_le_140 {n : ℕ} (h127 : 127 ≤ n) (h140 : n ≤ 140) :
+    ∃ q cert, Bcert n = some (q, cert) ∧ ∀ t ∈ cert, t.2.2 = 2 := by
+  have hmem : n ∈ List.range' 127 14 := by
+    rw [List.mem_range'_1]
+    omega
+  have hok := List.all_eq_true.1 lengths_127_140_check n hmem
+  unfold lengthOK at hok
+  split at hok
+  · rename_i q' cert hB
+    refine ⟨q', cert, hB, ?_⟩
+    intro t ht
+    have h := List.all_eq_true.1 hok t ht
+    simpa using h
+  · simp at hok
+
+/-- **§5, "tutte le 139 lunghezze `2 ≤ n ≤ 140`".** Per ciascuna l'algoritmo restituisce un primo
+di esattamente `n` bit. **Senza ipotesi**: per queste lunghezze `H_seed` non serve, perché il
+calcolo è eseguito e ricontrollato dal kernel. -/
+theorem all_lengths_le_140 {n : ℕ} (h2 : 2 ≤ n) (h140 : n ≤ 140) :
+    ∃ r, B n = some r ∧ r.Prime ∧ 2 ^ (n - 1) ≤ r ∧ r < 2 ^ n := by
+  by_cases h126 : n ≤ 126
+  · exact ⟨q n, by simp [B, h126], q_spec n h2 h126⟩
+  · obtain ⟨q', cert, hB, -⟩ := Bcert_of_le_140 (by omega) h140
+    have hBn : B n = some q' := by simp [B, h126, Blarge, hB]
+    exact ⟨q', hBn, B_sound h2 hBn⟩
+
+/-- Dettagli dell'esempio del §5: `p` ha 49 bit, `k = 832 ≤ 49²` e `N = 2kp + 1`. -/
+theorem base3_details : Nat.size 430089224920139 = 49 ∧ 832 ≤ 49 ^ 2 ∧
+    2 * 832 * 430089224920139 + 1 = 715668470267111297 := by
+  have h1 : 430089224920139 < 2 ^ 49 := by norm_num
+  have h2 : 2 ^ 48 ≤ 430089224920139 := by norm_num
+  exact ⟨le_antisymm (Nat.size_le.2 h1) (Nat.lt_size.2 h2), by norm_num, by norm_num⟩
 
 /-- **§5.** La base 2 non basta sempre: per `p = 430089224920139` e `k = 832` il numero
 `N = 715668470267111297` è primo, ma `2^1664 ≡ 1 (mod N)`, quindi la base 2 fallisce il test

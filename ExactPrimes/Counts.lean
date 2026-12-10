@@ -254,6 +254,58 @@ theorem climbC_cands_le {n : ℕ} (hn : 2 ≤ n) : ∀ (fuel p : ℕ) (acc : Lis
         simp only []
         omega
 
+/-- Lunghezza della catena di fase 1: ogni gradino aumenta il numero di bit di almeno uno e i
+primi sotto `L` hanno al più `n - 2` bit (senza ipotesi). -/
+theorem climb_length {n : ℕ} (hn : 2 ≤ n) : ∀ {fuel p : ℕ} {acc : List (ℕ × ℕ × ℕ)} {p' : ℕ}
+    {chain : List (ℕ × ℕ × ℕ)}, 0 < p → climb (L n) fuel p acc = some (p', chain) →
+    chain.length ≤ acc.length + (n - 1 - Nat.size p)
+  | 0, p, acc, p', chain, _, h => by simp [climb] at h
+  | fuel + 1, p, acc, p', chain, hp0, h => by
+    rw [climb] at h
+    split_ifs at h with hL
+    · simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨-, rfl⟩ := h
+      simp
+    · split at h
+      · rename_i k a hs
+        obtain ⟨hk1, -, -⟩ := scan_some hs
+        have hlt : p < L n := by omega
+        have hpD := mul_D_lt_of_lt_L (n := n) (by omega) hlt
+        have hD0 := D_pos (n := n) (by omega)
+        have hplt : p < 2 ^ (n - 2) := lt_of_le_of_lt (Nat.le_mul_of_pos_right p hD0) hpD
+        have hsz : Nat.size p ≤ n - 2 := Nat.size_le.2 hplt
+        have hszpos : 0 < Nat.size p := Nat.size_pos.2 hp0
+        have hpge : 2 ^ (Nat.size p - 1) ≤ p := Nat.lt_size.1 (by omega)
+        have hpow : 2 ^ Nat.size p = 2 * 2 ^ (Nat.size p - 1) := by
+          rw [← pow_succ']
+          congr 1
+          omega
+        have h2p : 2 * p ≤ 2 * k * p := by nlinarith
+        have hbit : Nat.size p < Nat.size (2 * k * p + 1) := Nat.lt_size.2 (by omega)
+        have ih := climb_length hn (by omega : 0 < 2 * k * p + 1) h
+        simp only [List.length_cons] at ih
+        omega
+      · simp at h
+
+/-- **Lunghezza del certificato** (passo 5 del Teorema 1, "gli `O(n)` anelli registrati"): il
+certificato restituito contiene al più `n - 48` terne, perché il seme ha 48 bit e ogni gradino
+ne aggiunge almeno uno. Senza ipotesi. -/
+theorem Bcert_length_le {n q : ℕ} {cert : List (ℕ × ℕ × ℕ)} (hn : 127 ≤ n)
+    (h : Bcert n = some (q, cert)) : cert.length ≤ n - 48 := by
+  unfold Bcert at h
+  split at h
+  · simp at h
+  · rename_i p chain hc
+    split at h
+    · simp at h
+    · rename_i k a hl
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨-, rfl⟩ := h
+      have hlen := climb_length (n := n) (by omega) seed_pos hc
+      rw [seed_size] at hlen
+      simp only [List.length_nil, List.length_append, List.length_cons] at hlen ⊢
+      omega
+
 /-- L'invariante `p (n² + 1) < 2^(n-2)` si conserva lungo la salita (senza ipotesi). -/
 theorem climb_inv {n : ℕ} (hn : 2 ≤ n) : ∀ {fuel p : ℕ} {acc : List (ℕ × ℕ × ℕ)} {p' : ℕ}
     {chain : List (ℕ × ℕ × ℕ)}, 0 < p → p * (n ^ 2 + 1) < 2 ^ (n - 2) →
