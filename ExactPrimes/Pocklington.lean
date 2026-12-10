@@ -3,6 +3,8 @@ import Mathlib
 /-!
 # Lemma 2 del paper: criterio di Pocklington a basi costanti per `N = 2kp + 1`
 
+* `ExactPrimes.dvd_pred_of_prime_dvd` — ogni divisore primo di `N` è `≡ 1 (mod p)`.
+* `ExactPrimes.prime_of_pocklington_odd` — Remark 2(a): correttezza fino a `k ≤ 2p`.
 * `ExactPrimes.prime_of_pocklington` — correttezza (soundness): se `p` è primo, `2k < p`,
   `a ^ (N-1) ≡ 1 (mod N)` e `gcd (a ^ (2k) - 1, N) = 1`, allora `N = 2kp + 1` è primo.
 * `ExactPrimes.exists_witness` — completezza a basi costanti: se `N = 2kp + 1` è primo e i
@@ -14,22 +16,16 @@ Without AKS or GRH*, Lemma 2 (DOI 10.5281/zenodo.24988586).
 
 namespace ExactPrimes
 
-/-- **Lemma 2, correttezza.** Test di Pocklington per `N = 2kp + 1` con `2k < p`. -/
-theorem prime_of_pocklington {p k a : ℕ} (hp : p.Prime) (hk : 0 < k) (hkp : 2 * k < p)
+/-- Cuore del test di Pocklington: se `a` supera il test (2.2) per `N = 2kp + 1`, ogni divisore
+primo `q` di `N` soddisfa `q ≡ 1 (mod p)`. -/
+theorem dvd_pred_of_prime_dvd {p k a q : ℕ} (hp : p.Prime) (hk : 0 < k)
     (h1 : a ^ (2 * k * p) ≡ 1 [MOD 2 * k * p + 1])
-    (h2 : Nat.gcd (a ^ (2 * k) - 1) (2 * k * p + 1) = 1) :
-    (2 * k * p + 1).Prime := by
-  set N := 2 * k * p + 1 with hN
+    (h2 : Nat.gcd (a ^ (2 * k) - 1) (2 * k * p + 1) = 1)
+    (hqprime : q.Prime) (hqN : q ∣ 2 * k * p + 1) : p ∣ q - 1 := by
   have hp0 : 0 < p := hp.pos
-  have hN2 : 2 ≤ N := by
+  have hN2 : 2 ≤ 2 * k * p + 1 := by
     have : 0 < 2 * k * p := by positivity
     omega
-  by_contra hNp
-  -- il più piccolo fattore primo `q` di `N` soddisfa `q ^ 2 ≤ N`
-  set q := N.minFac with hq
-  have hqprime : q.Prime := Nat.minFac_prime (by omega)
-  have hqN : q ∣ N := Nat.minFac_dvd N
-  have hqsq : q ^ 2 ≤ N := Nat.minFac_sq_le_self (by omega) hNp
   have : Fact q.Prime := ⟨hqprime⟩
   have : Fact p.Prime := ⟨hp⟩
   have ha : a ≠ 0 := by
@@ -47,7 +43,7 @@ theorem prime_of_pocklington {p k a : ℕ} (hp : p.Prime) (hk : 0 < k) (hkp : 2 
     have hdvd : q ∣ a ^ (2 * k) - 1 := by
       rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hpos]
       simp [h]
-    have hgcd : q ∣ Nat.gcd (a ^ (2 * k) - 1) N := Nat.dvd_gcd hdvd hqN
+    have hgcd : q ∣ Nat.gcd (a ^ (2 * k) - 1) (2 * k * p + 1) := Nat.dvd_gcd hdvd hqN
     rw [h2] at hgcd
     exact hqprime.one_lt.ne' (Nat.dvd_one.1 hgcd)
   have hord : orderOf ((a : ZMod q) ^ (2 * k)) = p := orderOf_eq_prime e1 e2
@@ -55,15 +51,69 @@ theorem prime_of_pocklington {p k a : ℕ} (hp : p.Prime) (hk : 0 < k) (hkp : 2 
     intro h
     rw [h, zero_pow hp.ne_zero] at e1
     exact zero_ne_one e1
-  -- quindi `p ∣ q - 1`, cioè `q ≥ p + 1`, e `q ^ 2 > N`: assurdo
-  have hdiv : p ∣ q - 1 := by
-    rw [← hord]
-    exact ZMod.orderOf_dvd_card_sub_one hne
-  have hq1 : 1 < q := hqprime.one_lt
-  have hpq : p + 1 ≤ q := by
+  rw [← hord]
+  exact ZMod.orderOf_dvd_card_sub_one hne
+
+/-- **Lemma 2, correttezza.** Test di Pocklington per `N = 2kp + 1` con `2k < p`. -/
+theorem prime_of_pocklington {p k a : ℕ} (hp : p.Prime) (hk : 0 < k) (hkp : 2 * k < p)
+    (h1 : a ^ (2 * k * p) ≡ 1 [MOD 2 * k * p + 1])
+    (h2 : Nat.gcd (a ^ (2 * k) - 1) (2 * k * p + 1) = 1) :
+    (2 * k * p + 1).Prime := by
+  have hp0 : 0 < p := hp.pos
+  have hN2 : 2 ≤ 2 * k * p + 1 := by
+    have : 0 < 2 * k * p := by positivity
+    omega
+  by_contra hNp
+  -- il più piccolo fattore primo `q` di `N` soddisfa `q ^ 2 ≤ N`
+  have hqprime : (2 * k * p + 1).minFac.Prime := Nat.minFac_prime (by omega)
+  have hqN : (2 * k * p + 1).minFac ∣ 2 * k * p + 1 := Nat.minFac_dvd _
+  have hqsq : (2 * k * p + 1).minFac ^ 2 ≤ 2 * k * p + 1 :=
+    Nat.minFac_sq_le_self (by omega) hNp
+  -- ma `p ∣ q - 1`, cioè `q ≥ p + 1`, e allora `q ^ 2 > N`: assurdo
+  have hdiv := dvd_pred_of_prime_dvd hp hk h1 h2 hqprime hqN
+  have hq1 := hqprime.one_lt
+  have hpq : p + 1 ≤ (2 * k * p + 1).minFac := by
     have := Nat.le_of_dvd (by omega) hdiv
     omega
-  have hsq : (p + 1) ^ 2 ≤ q ^ 2 := Nat.pow_le_pow_left hpq 2
+  have hsq : (p + 1) ^ 2 ≤ (2 * k * p + 1).minFac ^ 2 := Nat.pow_le_pow_left hpq 2
+  nlinarith
+
+/-- **Remark 2(a).** Per `p` dispari la correttezza vale fino a `k ≤ 2p`: ogni divisore primo
+`q` di `N` è dispari e `≡ 1 (mod p)`, quindi `q ≡ 1 (mod 2p)` e `q ≥ 2p + 1 > √N`. -/
+theorem prime_of_pocklington_odd {p k a : ℕ} (hp : p.Prime) (hodd : Odd p) (hk : 0 < k)
+    (hkp : k ≤ 2 * p)
+    (h1 : a ^ (2 * k * p) ≡ 1 [MOD 2 * k * p + 1])
+    (h2 : Nat.gcd (a ^ (2 * k) - 1) (2 * k * p + 1) = 1) :
+    (2 * k * p + 1).Prime := by
+  have hp0 : 0 < p := hp.pos
+  have hN2 : 2 ≤ 2 * k * p + 1 := by
+    have : 0 < 2 * k * p := by positivity
+    omega
+  by_contra hNp
+  have hqprime : (2 * k * p + 1).minFac.Prime := Nat.minFac_prime (by omega)
+  have hqN : (2 * k * p + 1).minFac ∣ 2 * k * p + 1 := Nat.minFac_dvd _
+  have hqsq : (2 * k * p + 1).minFac ^ 2 ≤ 2 * k * p + 1 :=
+    Nat.minFac_sq_le_self (by omega) hNp
+  have hdiv := dvd_pred_of_prime_dvd hp hk h1 h2 hqprime hqN
+  have hq1 := hqprime.one_lt
+  -- `q` è dispari perché divide `N = 2kp + 1`
+  have hq2 : (2 * k * p + 1).minFac ≠ 2 := by
+    intro h
+    rw [h] at hqN
+    have e : 2 * k * p = 2 * (k * p) := by ring
+    omega
+  have hqodd : Odd (2 * k * p + 1).minFac := hqprime.odd_of_ne_two hq2
+  have h2dvd : 2 ∣ (2 * k * p + 1).minFac - 1 := by
+    obtain ⟨j, hj⟩ := hqodd
+    exact ⟨j, by omega⟩
+  have hcop : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).2 (by
+    rintro rfl
+    exact absurd hodd (by decide))
+  have h2p : 2 * p ∣ (2 * k * p + 1).minFac - 1 := hcop.mul_dvd_of_dvd_of_dvd h2dvd hdiv
+  have hpq : 2 * p + 1 ≤ (2 * k * p + 1).minFac := by
+    have := Nat.le_of_dvd (by omega) h2p
+    omega
+  have hsq : (2 * p + 1) ^ 2 ≤ (2 * k * p + 1).minFac ^ 2 := Nat.pow_le_pow_left hpq 2
   nlinarith
 
 /-- **Lemma 2, completezza a basi costanti.** Se `N = 2kp + 1` è primo e i numeri con tutti i
