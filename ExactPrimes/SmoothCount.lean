@@ -257,4 +257,62 @@ theorem simplex_bound (b : ℕ) (X : ℝ) (hX : 1 ≤ X) :
   refine h.trans ?_
   exact_mod_cast cnt_le_Psi (fun r hr => by have := (Nat.mem_primesBelow.1 hr).1; omega) _
 
+/-- Passaggio al limite da sinistra: se `f` è continua in `X` e `f x ≤ c` per `a < x < X`,
+allora `f X ≤ c`. -/
+theorem le_of_forall_Ioo_le {f : ℝ → ℝ} {a X c : ℝ} (ha : a < X) (hf : ContinuousAt f X)
+    (h : ∀ x ∈ Set.Ioo a X, f x ≤ c) : f X ≤ c := by
+  have hev : ∀ᶠ x in nhdsWithin X (Set.Iio X), f x ≤ c := by
+    filter_upwards [Ioo_mem_nhdsLT ha] with x hx using h x hx
+  exact le_of_tendsto (tendsto_nhdsWithin_of_tendsto_nhds hf.tendsto) hev
+
+/-- **Lemma 1 nella forma esatta del paper** (equazione (2.1)): per ogni reale `X > 1`,
+`Ψ(⌈X⌉ - 1, b) ≥ (ln X)^t / (t! · ∏ ln rᵢ)`. Qui `Ψ(⌈X⌉ - 1, b)` conta gli interi lisci
+*strettamente minori* di `X`. Si ottiene da `simplex_bound` per continuità da sinistra. -/
+theorem simplex_bound_lt (b : ℕ) (X : ℝ) (hX : 1 < X) :
+    Real.log X ^ (Nat.primesBelow (b + 1)).card /
+        ((Nat.primesBelow (b + 1)).card.factorial * ∏ r ∈ Nat.primesBelow (b + 1), Real.log r) ≤
+      (Psi (⌈X⌉₊ - 1) b : ℝ) := by
+  have hX0 : 0 < X := by linarith
+  have hceil2 : 2 ≤ ⌈X⌉₊ := Nat.lt_ceil.2 (by exact_mod_cast hX)
+  have e : ((⌈X⌉₊ - 1 : ℕ) : ℝ) = (⌈X⌉₊ : ℝ) - 1 := by
+    rw [Nat.cast_sub (by omega)]
+    simp
+  have hYlt : ((⌈X⌉₊ - 1 : ℕ) : ℝ) < X := by
+    have := Nat.ceil_lt_add_one hX0.le
+    rw [e]
+    linarith
+  have hXle : X ≤ ((⌈X⌉₊ - 1 : ℕ) : ℝ) + 1 := by
+    have := Nat.le_ceil X
+    rw [e]
+    linarith
+  have hY1 : (1 : ℝ) ≤ ((⌈X⌉₊ - 1 : ℕ) : ℝ) := by
+    exact_mod_cast (by omega : 1 ≤ ⌈X⌉₊ - 1)
+  refine le_of_forall_Ioo_le (f := fun x => Real.log x ^ (Nat.primesBelow (b + 1)).card /
+      ((Nat.primesBelow (b + 1)).card.factorial * ∏ r ∈ Nat.primesBelow (b + 1), Real.log r))
+    hYlt ?_ ?_
+  · exact ((Real.continuousAt_log hX0.ne').pow _).div_const _
+  · intro x hx
+    have hx1 : 1 ≤ x := hY1.trans hx.1.le
+    have hfl : ⌊x⌋₊ = ⌈X⌉₊ - 1 := by
+      rw [Nat.floor_eq_iff (by linarith)]
+      exact ⟨hx.1.le, by linarith [hx.2]⟩
+    have h := simplex_bound b x hx1
+    rw [hfl] at h
+    exact h
+
+/-- Descrizione di `Ψ` con le parole del paper: `m` è contato da `Ψ(Y, b)` se e solo se
+`1 ≤ m ≤ Y` e ogni fattore primo di `m` è `≤ b`. -/
+theorem mem_smoothNumbersUpTo_iff {Y b m : ℕ} :
+    m ∈ Nat.smoothNumbersUpTo Y (b + 1) ↔ 1 ≤ m ∧ m ≤ Y ∧ ∀ r, r.Prime → r ∣ m → r ≤ b := by
+  rw [Nat.mem_smoothNumbersUpTo, Nat.mem_smoothNumbers]
+  constructor
+  · rintro ⟨hY, h0, hall⟩
+    refine ⟨Nat.pos_of_ne_zero h0, hY, fun r hr hdvd => ?_⟩
+    have := hall r ((Nat.mem_primeFactorsList h0).2 ⟨hr, hdvd⟩)
+    omega
+  · rintro ⟨h1, hY, hall⟩
+    refine ⟨hY, by omega, fun r hr => ?_⟩
+    have := hall r (Nat.prime_of_mem_primeFactorsList hr) (Nat.dvd_of_mem_primeFactorsList hr)
+    omega
+
 end ExactPrimes
