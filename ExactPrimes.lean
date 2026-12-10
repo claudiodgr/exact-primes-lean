@@ -6,6 +6,7 @@ module
 
 public import ExactPrimes.Pocklington
 public import ExactPrimes.SmoothCount
+public import ExactPrimes.Thresholds
 
 /-!
 # ExactPrimes
