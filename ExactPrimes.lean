@@ -16,6 +16,7 @@ public import ExactPrimes.Soundness
 public import ExactPrimes.Hypothesis
 public import ExactPrimes.Completeness
 public import ExactPrimes.Main
+public import ExactPrimes.Counts
 
 /-!
 # ExactPrimes
