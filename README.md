@@ -1,5 +1,7 @@
 # exact-primes-lean
 
+[![CI](https://github.com/claudiodgr/exact-primes-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/claudiodgr/exact-primes-lean/actions/workflows/ci.yml)
+
 Formalizzazione in Lean 4 + Mathlib del paper
 
 > R. Pillitteri, *Deterministic Generation of Exact n-Bit Primes in Õ(n^5) Time Without AKS or GRH*,
@@ -59,6 +61,9 @@ standard di Lean.
   9 minuti.
 * **La compilazione** (`lake build`) riesce sul computer cloud con Lean 4.36.0 e Mathlib
   v4.36.0. Sul Mac va ancora provata, seguendo `TUTORIAL.md`.
+* **Controllo automatico:** a ogni modifica GitHub ricompila tutto da solo, su una macchina
+  sua. L'esito è il bollino "CI" in cima a questa pagina: verde se tutte le dimostrazioni
+  passano.
 
 ### Non dimostrato, o fuori dalla formalizzazione
 
@@ -91,8 +96,8 @@ I dettagli sono nella sezione "Che cosa non è formalizzato".
 * Roberto legge `Paper.lean` accanto al PDF: che gli enunciati dicano ciò che intende l'autore è
   l'unica cosa che Lean non può controllare.
 * Compilazione indipendente sul Mac.
-* Tappa M6: controllo automatico su GitHub, versione con DOI, paragrafo per il preprint. Già
-  fatti il 10 dicembre 2026: licenza MIT e repository pubblico.
+* Tappa M6: versione etichettata con DOI. Già fatti il 10 dicembre 2026: licenza MIT,
+  repository pubblico, controllo automatico su GitHub.
 
 ## Da dove cominciare
 
@@ -231,10 +236,10 @@ interni, a volte un po' più generali. Punti in cui la scrittura in Lean richied
   Teorema 1 per ogni `n ≥ 2`; algoritmo senza controlli in più rispetto al paper; verificatore
   di certificati; conteggi; lunghezza del certificato; equazioni (4.1)–(4.3); Remark 1, 2, 3;
   valori del §5; lunghezze da 2 a 140 senza usare `H_seed`.
-* **M6 — in corso: rifinitura e pubblicazione.** Fatti: licenza MIT e repository pubblico
-  (10 dicembre 2026). Da fare: controllo automatico su GitHub a ogni modifica; versione
-  etichettata e archiviata con DOI da citare nel preprint; paragrafo sulla formalizzazione per il
-  preprint; eventuale pulizia tecnica (import minimi, sistema dei moduli) e contributo a Mathlib (in `Mathlib/Tactic/Primality/Producers.lean` c'è un
+* **M6 — in corso: rifinitura e pubblicazione.** Fatti il 10 dicembre 2026: licenza MIT,
+  repository pubblico, controllo automatico su GitHub a ogni modifica. Da fare: versione
+  etichettata e archiviata con DOI. Facoltativi: pulizia tecnica (import minimi, sistema dei
+  moduli) e contributo a Mathlib (in `Mathlib/Tactic/Primality/Producers.lean` c'è un
   `TODO: add more witness types (Pocklington variants)`).
 
 ## Note sulle dimostrazioni

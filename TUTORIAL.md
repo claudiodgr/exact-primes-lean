@@ -301,7 +301,10 @@ principale `main`. Tu la guardi e, se va bene, la unisci.
 - **Cosa fai:** apri `github.com/claudiodgr/exact-primes-lean`, scheda *Pull requests*, scegli
   quella aperta. Nella scheda *Files changed* vedi in verde le righe aggiunte e in rosso quelle
   tolte.
-- **Cosa ottieni:** il riepilogo di cosa contiene e di come è stata verificata.
+- **Cosa ottieni:** il riepilogo di cosa contiene e di come è stata verificata. In fondo alla
+  pagina c'è l'esito del controllo automatico: GitHub ricompila tutto da solo a ogni modifica
+  (ci mette qualche minuto). Segno verde: tutte le dimostrazioni passano. Croce rossa: qualcosa
+  non compila, ed è meglio non unire.
 
 ### Provarla sul Mac prima di unirla
 
