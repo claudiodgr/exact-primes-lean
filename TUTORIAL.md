@@ -93,7 +93,7 @@ VS Code.
      Controllate … dichiarazioni del progetto: usano solo propext, Classical.choice, Quot.sound.
      ```
 
-     (al posto dei puntini c'è un numero, circa 550);
+     (al posto dei puntini c'è un numero, circa 590);
   2. una riga per ogni enunciato del paper, per esempio
 
      ```
@@ -337,7 +337,8 @@ nella pull request.
   tabella per `2 ≤ n ≤ 126`, il Teorema 1 nella forma "se `H_seed`, allora per ogni `n ≥ 2`
   l'algoritmo restituisce un primo di esattamente `n` bit con il suo certificato", la verifica
   dei certificati senza ipotesi, i conteggi (meno di `n³` candidati, al più `3n³ + 9n²` potenze
-  modulari), le equazioni (4.1)–(4.3), i valori `q(64)` e `q(128)`.
+  modulari), la lunghezza del certificato (al più `n - 48` anelli), le equazioni (4.1)–(4.3), i
+  valori `q(64)` e `q(128)`, e tutte le lunghezze da 2 a 140 senza bisogno di `H_seed`.
 - **Non verificato, e non verificabile così:** `H_seed` stessa. Lean la tratta come ipotesi,
   esattamente come fa il paper.
 - **Non formalizzato:** i tempi di calcolo in operazioni sui bit (`O(n⁴ M(n))`, `Õ(n⁵)`), i
