@@ -1,5 +1,7 @@
-import Mathlib
-import ExactPrimes.SmoothCount
+module
+
+public import ExactPrimes.SmoothCount
+public import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # Corollario 1 del paper: soglie esplicite
@@ -17,6 +19,8 @@ Le maggiorazioni usate sono `3^41 ≤ 2^65`, `5^31 ≤ 2^72`, `7^26 ≤ 2^73`, `
 `13^47 ≤ 2^174`, `17^34 ≤ 2^139`, `19^4 ≤ 2^17`, `23^21 ≤ 2^95`: abbastanza strette da dare
 esattamente le soglie `45` e `127` del paper.
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

@@ -1,6 +1,7 @@
-import Mathlib
-import ExactPrimes.SmallTable
-import ExactPrimes.Bounds
+module
+
+public import ExactPrimes.SmallTable
+public import ExactPrimes.Bounds
 
 /-!
 # Certificato, verificatore e correttezza incondizionata di `B(n)`
@@ -16,6 +17,8 @@ import ExactPrimes.Bounds
 
 `H_seed` serve solo a garantire che `B n ≠ none` (`Completeness.lean`).
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

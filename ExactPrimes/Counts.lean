@@ -1,5 +1,6 @@
-import Mathlib
-import ExactPrimes.Soundness
+module
+
+public import ExactPrimes.Soundness
 
 /-!
 # Conteggi del Teorema 1: candidati e potenze modulari
@@ -20,6 +21,8 @@ Risultati (per `n ≥ 127`, **senza usare `H_seed`**):
 
 Non è formalizzato il costo in operazioni sui bit (`O(n⁴ M(n))`).
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

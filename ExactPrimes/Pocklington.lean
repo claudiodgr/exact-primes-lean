@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import Mathlib.NumberTheory.SmoothNumbers
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Int
 
 /-!
 # Lemma 2 del paper: criterio di Pocklington a basi costanti per `N = 2kp + 1`
@@ -13,6 +18,8 @@ import Mathlib
 Riferimento: R. Pillitteri, *Deterministic Generation of Exact n-Bit Primes in Õ(n^5) Time
 Without AKS or GRH*, Lemma 2 (DOI 10.5281/zenodo.24988586).
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

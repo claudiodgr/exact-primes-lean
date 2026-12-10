@@ -97,7 +97,7 @@ I dettagli sono nella sezione "Che cosa non è formalizzato".
   l'unica cosa che Lean non può controllare.
 * Compilazione indipendente sul Mac.
 * Tappa M6: versione etichettata con DOI. Già fatti il 10 dicembre 2026: licenza MIT,
-  repository pubblico, controllo automatico su GitHub.
+  repository pubblico, controllo automatico su GitHub, pulizia tecnica.
 
 ## Da dove cominciare
 
@@ -171,7 +171,7 @@ progetto e fa fallire la compilazione se una sola usa un assioma non standard (q
 
 ```bash
 lake exe cache get   # scarica Mathlib già compilata (~7,5 GB su disco), una volta sola
-lake build           # compila il progetto (qualche minuto)
+lake build           # compila il progetto (un paio di minuti, senza avvisi)
 ```
 
 ## Struttura
@@ -199,6 +199,10 @@ Esperimenti.lean      file libero per provare (non fa parte delle dimostrazioni)
 ```
 
 ## Come è scritta la formalizzazione
+
+Ogni file importa solo le parti di Mathlib che gli servono (nessun `import Mathlib` globale) e
+usa il sistema dei moduli di Lean (`module`, `public import`); `Esperimenti.lean` resta un file
+ordinario.
 
 Regola seguita: **enunciare come nel paper, dimostrare con gli strumenti più comodi.** In
 `Paper.lean` ogni enunciato ha le ipotesi e la tesi del testo; le dimostrazioni rimandano a lemmi
@@ -237,10 +241,18 @@ interni, a volte un po' più generali. Punti in cui la scrittura in Lean richied
   di certificati; conteggi; lunghezza del certificato; equazioni (4.1)–(4.3); Remark 1, 2, 3;
   valori del §5; lunghezze da 2 a 140 senza usare `H_seed`.
 * **M6 — in corso: rifinitura e pubblicazione.** Fatti il 10 dicembre 2026: licenza MIT,
-  repository pubblico, controllo automatico su GitHub a ogni modifica. Da fare: versione
-  etichettata e archiviata con DOI. Facoltativi: pulizia tecnica (import minimi, sistema dei
-  moduli) e contributo a Mathlib (in `Mathlib/Tactic/Primality/Producers.lean` c'è un
-  `TODO: add more witness types (Pocklington variants)`).
+  repository pubblico, controllo automatico su GitHub a ogni modifica, pulizia tecnica (ogni file
+  importa solo ciò che gli serve e usa il sistema dei moduli di Lean; la compilazione non dà
+  avvisi). Da fare: versione etichettata e archiviata con DOI.
+
+## Sviluppi possibili (fuori dal compito)
+
+* **Contributo a Mathlib.** Il criterio di Pocklington per `N = 2kp + 1` potrebbe diventare un
+  nuovo tipo di certificato per la tattica `primality` di Mathlib (in
+  `Mathlib/Tactic/Primality/Producers.lean` c'è un
+  `TODO: add more witness types (Pocklington variants)`). Sarebbe una proposta a un progetto
+  esterno, da discutere con i suoi manutentori: non fa parte della formalizzazione del paper.
+* **Le parti oggi fuori dalla formalizzazione**, elencate in "Che cosa non è formalizzato".
 
 ## Note sulle dimostrazioni
 

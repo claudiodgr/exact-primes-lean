@@ -1,6 +1,7 @@
-import Mathlib
-import ExactPrimes.Main
-import ExactPrimes.Examples
+module
+
+public import ExactPrimes.Main
+public import ExactPrimes.Examples
 
 /-!
 # Gli enunciati del preprint, uno per uno
@@ -25,6 +26,8 @@ Non formalizzati: i costi in operazioni sui bit (`O(n⁴ M(n))`, `O(n² M(n))`),
 approssimati e i censimenti numerici del Remark 3 e del §5 (delle lunghezze generate sono
 verificate quelle fino a 140; della Tabella 3 la riga 128), la Tabella 1 e tutto il §6.
 -/
+
+@[expose] public section
 
 namespace ExactPrimes.Paper
 

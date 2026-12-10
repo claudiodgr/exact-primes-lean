@@ -1,5 +1,6 @@
-import Mathlib
-import ExactPrimes.Seed
+module
+
+public import ExactPrimes.Seed
 
 /-!
 # Algoritmo `B(n)` (§3.3 del paper), come funzione Lean eseguibile
@@ -15,6 +16,8 @@ Trascrizione fedele dei passi 2–4 dell'algoritmo per `n ≥ 127`:
 Le ricerche sono limitate, quindi la funzione è totale e restituisce `none` se una ricerca
 fallisce: l'ipotesi `H_seed` serve esattamente a escludere questo caso.
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

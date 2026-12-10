@@ -1,6 +1,7 @@
-import Mathlib
-import ExactPrimes.Algorithm
-import ExactPrimes.SmallTableData
+module
+
+public import ExactPrimes.Algorithm
+public import ExactPrimes.SmallTableData
 
 /-!
 # Passo 1 dell'algoritmo: la tabella per `2 ≤ n ≤ 126`, e l'algoritmo completo `B(n)`
@@ -15,6 +16,8 @@ import ExactPrimes.SmallTableData
 
 I controlli sono eseguiti dal kernel di Lean (`decide +kernel`), senza `native_decide`.
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

@@ -1,8 +1,7 @@
-import Mathlib
-import ExactPrimes.Soundness
-import ExactPrimes.Hypothesis
-import ExactPrimes.Thresholds
-import ExactPrimes.Bounds
+module
+
+public import ExactPrimes.Soundness
+public import ExactPrimes.Hypothesis
 
 /-!
 # Teorema 1, terminazione: sotto `H_seed` l'algoritmo `B(n)` non fallisce mai
@@ -22,6 +21,8 @@ Rispetto al paper cambia un solo dettaglio tecnico: per verificare `2^(n-1) ≤ 
 la stima `log₂ p ≥ n/2 + 20` (da `D² · 2^44 ≤ 2^n`) invece di `log₂ p > 3n/4 - 2`. È più debole
 ma basta, e si dimostra con una semplice induzione su `n`.
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

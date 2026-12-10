@@ -87,8 +87,8 @@ Il repository è pubblico: per scaricarlo non serve accedere a GitHub.
   lake build
   ```
 
-- **Cosa ottieni:** dopo qualche minuto (la tabella dei 125 primi da sola ne richiede circa
-  uno), una serie di righe. Tre cose da guardare:
+- **Cosa ottieni:** dopo un paio di minuti (la parte più lunga è la tabella dei 125 primi),
+  una serie di righe. Tre cose da guardare:
 
   1. la riga
 
@@ -105,7 +105,7 @@ Il repository è pubblico: per scaricarlo non serve accedere a GitHub.
 
   3. l'ultima riga: `Build completed successfully`.
 
-  Le righe gialle che dicono `consider adding module` sono avvisi innocui: ignorale.
+  Non devono comparire righe di avviso (`warning`) né di errore (`error`).
 - **Che cosa significa:** il nucleo di Lean, sul tuo computer, ha riletto e accettato ogni
   passaggio di ogni dimostrazione. È una verifica indipendente da quella fatta sul cloud.
   "Solo `propext`, `Classical.choice`, `Quot.sound`" vuol dire: non c'è nessuna dimostrazione

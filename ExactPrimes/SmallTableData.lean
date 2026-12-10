@@ -1,3 +1,5 @@
+module
+
 /-!
 # Dati della tabella per `2 ≤ n ≤ 126` (passo 1 dell'algoritmo `B(n)`)
 
@@ -8,6 +10,8 @@ File generato da uno script: contiene solo numeri. La correttezza di ogni voce �
 * `smallLinkData`: per `n = 25, …, 126` la coppia `(k, a)` con `q_n = 2 k q_(⌊n/2⌋+2) + 1` e
   base `a` del test (2.2).
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

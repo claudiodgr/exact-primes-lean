@@ -1,5 +1,22 @@
-import Mathlib
-import ExactPrimes.Paper
+module
+
+import all ExactPrimes.Pocklington
+import all ExactPrimes.Seed
+import all ExactPrimes.Algorithm
+import all ExactPrimes.SmallTableData
+import all ExactPrimes.SmallTable
+import all ExactPrimes.SmoothCount
+import all ExactPrimes.Thresholds
+import all ExactPrimes.Bounds
+import all ExactPrimes.Soundness
+import all ExactPrimes.Hypothesis
+import all ExactPrimes.Completeness
+import all ExactPrimes.Main
+import all ExactPrimes.Counts
+import all ExactPrimes.Examples
+import all ExactPrimes.Paper
+meta import Lean.Elab.Command
+meta import Lean.Util.CollectAxioms
 
 /-!
 # Controllo degli assiomi
@@ -11,6 +28,9 @@ Due controlli.
    usa un assioma diverso dai tre standard di Lean (`propext`, `Classical.choice`, `Quot.sound`).
    In particolare fallirebbe con `sorryAx` (dimostrazione incompleta) e con gli assiomi che
    `native_decide` aggiunge a ogni uso (in questo progetto `native_decide` non si usa).
+
+   I file sono importati con `import all`: così il controllo vede anche le dichiarazioni private
+   e i lemmi ausiliari, non solo quelle pubbliche.
 
 2. **A vista, sugli enunciati del paper.** Per ogni enunciato di `Paper.lean` si stampa l'elenco
    degli assiomi, così chi apre il file lo legge con i propri occhi.

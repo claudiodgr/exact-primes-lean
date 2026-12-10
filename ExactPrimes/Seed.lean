@@ -1,5 +1,9 @@
-import Mathlib
-import ExactPrimes.Pocklington
+module
+
+public import ExactPrimes.Pocklington
+public import Mathlib.Tactic.Primality.Lucas
+public import Mathlib.Data.Nat.Size
+public import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # Certificati di catena e primo seme `p₀`
@@ -12,6 +16,8 @@ controllo riuscito implica la primalità.
 La catena del seme è quella del §3.1 del paper (OEIS A059411):
 `5 → 11 → 23 → 47 → 283 → … → 227290878674737`, tutta certificata con la base 2.
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

@@ -1,6 +1,7 @@
-import Mathlib
-import ExactPrimes.Algorithm
-import ExactPrimes.Thresholds
+module
+
+public import ExactPrimes.Algorithm
+public import ExactPrimes.Thresholds
 
 /-!
 # Disuguaglianze aritmetiche su `D`, `L` e sul seme (passo 1 della dimostrazione del Teorema 1)
@@ -8,6 +9,8 @@ import ExactPrimes.Thresholds
 Tutte senza usare `H_seed`. Servono sia alla correttezza (`Soundness.lean`) sia alla terminazione
 (`Completeness.lean`).
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

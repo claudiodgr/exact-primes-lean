@@ -1,5 +1,9 @@
-import Mathlib
-import ExactPrimes.Seed
+module
+
+public import ExactPrimes.Seed
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # L'ipotesi `H_seed` (§3.2) e il controesempio alla versione senza soglia (Remark 3)
@@ -13,6 +17,8 @@ import ExactPrimes.Seed
 * `not_HAP`: la versione originale è falsa (`p = 5`, `X = 331`), come trovato nella verifica
   indipendente di C. Di Grazia: i candidati `341, 351, 361, 371, 381` sono tutti composti.
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

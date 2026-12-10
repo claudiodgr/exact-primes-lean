@@ -1,5 +1,7 @@
-import Mathlib
-import ExactPrimes.Counts
+module
+
+public import ExactPrimes.Counts
+public import Mathlib.Tactic.Primality
 
 /-!
 # Fatti numerici puntuali del paper, verificati dal kernel
@@ -11,6 +13,8 @@ import ExactPrimes.Counts
 
 Nessun `native_decide`.
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

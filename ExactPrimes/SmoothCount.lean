@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import Mathlib.NumberTheory.SmoothNumbers
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Lemma 1 del paper: minorazione "del simplesso" per i numeri lisci
@@ -16,6 +21,8 @@ La dimostrazione è tutta algebrica (nessun integrale): induzione sull'insieme d
 disuguaglianza di somma `L^(t+1) ≤ (t+1) c ∑_{j=0}^{⌊L/c⌋} (L - jc)^t` (`pow_succ_le_sum`), che
 sostituisce il confronto "cubi unitari / volume del simplesso" del paper.
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 

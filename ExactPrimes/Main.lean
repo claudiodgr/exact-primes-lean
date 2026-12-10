@@ -1,5 +1,6 @@
-import Mathlib
-import ExactPrimes.Completeness
+module
+
+public import ExactPrimes.Completeness
 
 /-!
 # Teorema 1 del paper
@@ -9,6 +10,8 @@ import ExactPrimes.Completeness
 * `B_complete` (`Completeness.lean`): sotto `H_seed`, per ogni `n ≥ 2` l'algoritmo non fallisce.
 * `main_theorem`: le due cose insieme.
 -/
+
+@[expose] public section
 
 namespace ExactPrimes
 
