@@ -11,7 +11,7 @@ Versioni fissate: Lean `v4.36.0` (stabile), Mathlib `v4.36.0`. Nessun `native_de
 `sorry`, nessun assioma oltre ai tre standard di Lean (`propext`, `Classical.choice`,
 `Quot.sound`). L'unica ipotesi matematica è quella del paper, `H_seed`.
 
-## In breve: cosa è dimostrato, cosa funziona, cosa no
+## In breve: cosa è dimostrato e cosa resta ipotesi
 
 Stato al 10 dicembre 2026, a tappa M5 conclusa.
 
@@ -50,7 +50,7 @@ Sono 28 enunciati in `Paper.lean`. La compilazione controlla 589 dichiarazioni: 
 dimostrazione incompleta (`sorry`), nessuna scorciatoia (`native_decide`), solo i tre assiomi
 standard di Lean.
 
-### Funziona (si può eseguire)
+### Si può eseguire
 
 * **L'algoritmo è un programma vero:** `#eval B 128` in `Esperimenti.lean` calcola il primo di
   128 bit del paper; lo stesso vale per il verificatore (`verifyCert`).
@@ -65,7 +65,7 @@ standard di Lean.
   sua. L'esito è il bollino "CI" in cima a questa pagina: verde se tutte le dimostrazioni
   passano.
 
-### Non dimostrato, o fuori dalla formalizzazione
+### Ipotesi e parti fuori dalla formalizzazione
 
 * **`H_seed`**: resta un'ipotesi. Quindi "l'algoritmo termina per ogni `n`" è dimostrato solo
   supponendola (senza usare `H_seed`, fino a `n = 140`).
