@@ -14,6 +14,8 @@ public import ExactPrimes.Thresholds
 public import ExactPrimes.Bounds
 public import ExactPrimes.Soundness
 public import ExactPrimes.Hypothesis
+public import ExactPrimes.Completeness
+public import ExactPrimes.Main
 
 /-!
 # ExactPrimes
