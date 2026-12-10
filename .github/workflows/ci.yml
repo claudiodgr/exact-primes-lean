@@ -1,0 +1,31 @@
+# Controllo automatico: a ogni modifica GitHub ricompila tutto il progetto.
+# La compilazione comprende il controllo degli assiomi di `ExactPrimes/Audit.lean`,
+# quindi fallisce se una dimostrazione è incompleta.
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compila e controlla le dimostrazioni
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      # Installa Lean (versione del file lean-toolchain), scarica Mathlib già compilata
+      # ed esegue `lake build`.
+      - uses: leanprover/lean-action@v1
+      - name: Controlla il file degli esperimenti
+        run: lake env lean Esperimenti.lean
