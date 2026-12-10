@@ -17,6 +17,16 @@ authors:
     given-names: Claudio
   - family-names: Pillitteri
     given-names: Roberto
+version: 1.0.0
+date-released: "2026-12-10"
+doi: 10.5281/zenodo.25062108
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25062108
+    description: All versions (resolves to the latest one)
+  - type: doi
+    value: 10.5281/zenodo.25062109
+    description: Version 1.0.0
 repository-code: "https://github.com/claudiodgr/exact-primes-lean"
 url: "https://github.com/claudiodgr/exact-primes-lean"
 license: MIT

@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/claudiodgr/exact-primes-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/claudiodgr/exact-primes-lean/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25062108.svg)](https://doi.org/10.5281/zenodo.25062108)
 
 A Lean 4 formalization of
 
@@ -278,8 +279,16 @@ To cite the paper:
 > R. Pillitteri, *Deterministic Generation of Exact n-Bit Primes in Õ(n^5) Time Without AKS or
 > GRH*, preprint, version 1.0, Zenodo, 2026. https://doi.org/10.5281/zenodo.24988586
 
-To cite this formalization, see [`CITATION.cff`](CITATION.cff) or use the "Cite this repository"
-button on GitHub.
+To cite this formalization:
+
+> C. Di Grazia and R. Pillitteri, *exact-primes-lean: a Lean 4 formalization of "Deterministic
+> Generation of Exact n-Bit Primes in Õ(n^5) Time Without AKS or GRH"*, version 1.0.0, Zenodo,
+> 2026. https://doi.org/10.5281/zenodo.25062109
+
+The DOI above identifies version 1.0.0. The DOI
+[10.5281/zenodo.25062108](https://doi.org/10.5281/zenodo.25062108) identifies all versions and
+always resolves to the latest one. The same metadata is available in
+[`CITATION.cff`](CITATION.cff) and through the "Cite this repository" button on GitHub.
 
 ## Authors and license
 
