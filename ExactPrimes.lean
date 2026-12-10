@@ -11,6 +11,7 @@ public import ExactPrimes.SmallTableData
 public import ExactPrimes.SmallTable
 public import ExactPrimes.SmoothCount
 public import ExactPrimes.Thresholds
+public import ExactPrimes.Bounds
 public import ExactPrimes.Hypothesis
 
 /-!
