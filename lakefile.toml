@@ -1,0 +1,19 @@
+name = "ExactPrimes"
+version = "1.0.0"
+description = "A Lean 4 formalization of \"Deterministic Generation of Exact n-Bit Primes in Õ(n^5) Time Without AKS or GRH\" (R. Pillitteri, 2026)"
+keywords = ["math", "number-theory", "primality"]
+homepage = "https://github.com/claudiodgr/exact-primes-lean"
+license = "MIT"
+defaultTargets = ["ExactPrimes"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "ExactPrimes"
