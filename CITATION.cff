@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: >-
+  If you use this formalization, please cite it using the metadata below,
+  together with the paper it formalizes.
+type: software
+title: >-
+  exact-primes-lean: a Lean 4 formalization of "Deterministic Generation
+  of Exact n-Bit Primes in Õ(n^5) Time Without AKS or GRH"
+abstract: >-
+  A machine-checked proof, in Lean 4 with Mathlib, of the results of
+  Sections 2-5 of the paper: the simplex lower bound for smooth numbers,
+  the constant-base Pocklington criterion, the explicit thresholds, the
+  main theorem on Algorithm B(n) under Hypothesis H_seed, and the
+  unconditional correctness of the certificate verifier.
+authors:
+  - family-names: Di Grazia
+    given-names: Claudio
+  - family-names: Pillitteri
+    given-names: Roberto
+repository-code: "https://github.com/claudiodgr/exact-primes-lean"
+url: "https://github.com/claudiodgr/exact-primes-lean"
+license: MIT
+keywords:
+  - Lean 4
+  - Mathlib
+  - formal verification
+  - primality certificates
+  - Pocklington criterion
+  - deterministic prime generation
+references:
+  - type: generic
+    title: >-
+      Deterministic Generation of Exact n-Bit Primes in Õ(n^5) Time
+      Without AKS or GRH
+    authors:
+      - family-names: Pillitteri
+        given-names: Roberto
+    year: 2026
+    doi: 10.5281/zenodo.24988586
+    url: "https://doi.org/10.5281/zenodo.24988586"
+    notes: Preprint, version 1.0, Zenodo
