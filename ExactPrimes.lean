@@ -8,6 +8,7 @@ public import ExactPrimes.Pocklington
 public import ExactPrimes.Seed
 public import ExactPrimes.SmoothCount
 public import ExactPrimes.Thresholds
+public import ExactPrimes.Hypothesis
 
 /-!
 # ExactPrimes
